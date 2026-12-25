@@ -23,6 +23,10 @@ export const colors = {
   inkSoft: "#6B5B65", // secondary text
   inkFaint: "#A4909C", // placeholder / tertiary
 
+  // On any theme's accent, light or dark: every accent is a mid-tone, and white
+  // on coral is 2.8:1.
+  onAccent: "#2E1B30",
+
   white: "#FFFFFF",
   surface: "#FFFFFF",
   danger: "#C0392B",

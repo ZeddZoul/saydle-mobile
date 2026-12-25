@@ -187,6 +187,13 @@ describe("finishing onboarding", () => {
     // arrives as `$RCAnonymousID:…` and grants nobody anything.
     expect(client.register).toHaveBeenCalled();
     expect(mockPurchases.identifyUser).toHaveBeenCalledWith(USER.id);
+
+    // See it through: left mid-purchase, this navigates during the next test,
+    // which then finishes early and does the same to the one after.
+    await waitFor(
+      () => expect(mockRouter.__replace).toHaveBeenCalledWith("/dashboard"),
+      SETTLED,
+    );
   });
 
   it("opens the app once the server confirms the purchase", async () => {

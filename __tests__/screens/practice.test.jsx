@@ -1,4 +1,5 @@
 import { render, fireEvent, waitFor } from "@testing-library/react-native";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AuthProvider } from "../../contexts/AuthContext.jsx";
 import Practice from "../../app/(dashboard)/practice.jsx";
 import { todayLocal } from "../../lib/dates.js";
@@ -48,11 +49,18 @@ const client = () => ({
   markSeen: jest.fn(async () => ({ ok: true })),
 });
 
+const metrics = {
+  frame: { x: 0, y: 0, width: 390, height: 844 },
+  insets: { top: 47, left: 0, right: 0, bottom: 34 },
+};
+
 const renderPractice = (cache = makeCache()) =>
   render(
-    <AuthProvider store={makeStore()} cache={cache} client={client()}>
-      <Practice />
-    </AuthProvider>,
+    <SafeAreaProvider initialMetrics={metrics}>
+      <AuthProvider store={makeStore()} cache={cache} client={client()}>
+        <Practice />
+      </AuthProvider>
+    </SafeAreaProvider>,
   );
 
 describe("Practice", () => {

@@ -58,10 +58,10 @@ describe("buildWidgetPayload", () => {
 
     expect(payload.theme).toMatchObject({
       slug: "midnight",
-      gradientStart: midnight.gradient[0],
-      gradientEnd: midnight.gradient[1],
-      ink: midnight.ink,
-      accent: midnight.accent,
+      gradientStart: midnight.bubble,
+      gradientEnd: midnight.bubble,
+      ink: midnight.onBubble,
+      accent: midnight.onBubble,
       dark: true,
     });
   });
@@ -107,7 +107,7 @@ describe("buildWidgetPayload", () => {
 
     expect(payload.days).toEqual([]);
     // Brand defaults, so a widget added before sign-in still looks like Saydle.
-    expect(payload.theme.gradientStart).toBe("#FDEEEC");
+    expect(payload.theme.gradientStart).toBe("#FF6F61");
   });
 
   it("carries a version, so an old widget can tell rather than mis-render", () => {

@@ -26,7 +26,7 @@ const StreakStrip = ({ streak }) => {
       <View style={styles.header}>
         {hasStreak ? (
           <>
-            <DisplayText weight="bold" style={[styles.count, { color: theme.accent }]}>
+            <DisplayText weight="bold" style={[styles.count, { color: theme.ink }]}>
               {current}
             </DisplayText>
             <Text style={[styles.label, { color: theme.sub }]}>
@@ -45,7 +45,7 @@ const StreakStrip = ({ streak }) => {
               style={[
                 styles.weekday,
                 { color: theme.sub },
-                day.isToday && [styles.weekdayToday, { color: theme.accent }],
+                day.isToday && [styles.weekdayToday, { color: theme.ink }],
                 day.isFuture && styles.dimmed,
               ]}
             >
@@ -69,7 +69,9 @@ const StreakStrip = ({ streak }) => {
                   : weekdayShort(day.date)
               }
             >
-              {day.seen ? <Ionicons name="checkmark" size={13} color={colors.white} /> : null}
+              {day.seen ? (
+                <Ionicons name="checkmark" size={13} color={colors.onAccent} />
+              ) : null}
             </View>
           </View>
         ))}
@@ -103,7 +105,7 @@ const styles = StyleSheet.create({
   },
   count: {
     fontSize: 26,
-    color: colors.coral,
+    color: colors.ink,
   },
   label: {
     fontSize: 14,
@@ -125,7 +127,7 @@ const styles = StyleSheet.create({
   },
   weekdayToday: {
     fontWeight: "700",
-    color: colors.coral,
+    color: colors.ink,
   },
   dot: {
     width: 26,

@@ -2,13 +2,22 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Animated, Easing, Pressable, StyleSheet, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
-import DisplayText from "./DisplayText.jsx";
+import SpeechBubble, { TAIL_HEIGHT } from "./SpeechBubble.jsx";
+import SpokenLine from "./SpokenLine.jsx";
 import { useAppTheme } from "../contexts/ThemeContext.jsx";
 import { playClip, stopSpeaking } from "../lib/voice.js";
-import { spacing, type } from "../theme/tokens.js";
+import { spacing } from "../theme/tokens.js";
 
 /** Held after a line finishes, before the next fades in. */
 const REST_MS = 1400;
+/**
+ * How long a voice gets to say where it is before we stop expecting it to.
+ *
+ * Some never report. The whole line lights up then, because a sentence that
+ * stayed grey while it was read aloud would look broken.
+ */
+const REPORTS_MS = 2500;
+
 const FADE_MS = 700;
 
 /**
@@ -30,6 +39,8 @@ const ListeningSession = ({ lines, voice, onFinish, onClose }) => {
 
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
+  // How much of the line has been said. Null lights all of it — see REPORTS_MS.
+  const [progress, setProgress] = useState(0);
 
   const fade = useRef(new Animated.Value(0)).current;
   const rise = useRef(new Animated.Value(12)).current;
@@ -79,6 +90,7 @@ const ListeningSession = ({ lines, voice, onFinish, onClose }) => {
       if (last) return onFinish?.();
 
       rise.setValue(12);
+      setProgress(0);
       setIndex((i) => i + 1);
     });
   }, [fadeTo, last, onFinish, rise]);
@@ -89,7 +101,11 @@ const ListeningSession = ({ lines, voice, onFinish, onClose }) => {
     if (!line || !playing) return;
 
     let cancelled = false;
+    let reported = false;
     fadeTo(1);
+    setProgress(0);
+
+    const silent = setTimeout(() => !reported && setProgress(null), REPORTS_MS);
 
     // A rendered clip when the server had one, the device's own speech when it
     // did not. `playClip` decides, so a session with six clips and one failed
@@ -102,14 +118,21 @@ const ListeningSession = ({ lines, voice, onFinish, onClose }) => {
       // its first line to its seventh. Only reaches device speech; a clip was
       // already rendered in the right voice.
       ...voice,
+      onProgress: (at) => {
+        if (cancelled || !alive.current) return;
+        reported = true;
+        setProgress(at);
+      },
       onDone: () => {
         if (cancelled || !alive.current) return;
+        setProgress(null);
         timer.current = setTimeout(advance, REST_MS);
       },
     });
 
     return () => {
       cancelled = true;
+      clearTimeout(silent);
       clearTimeout(timer.current);
       stopSpeaking();
     };
@@ -132,15 +155,20 @@ const ListeningSession = ({ lines, voice, onFinish, onClose }) => {
         style={styles.close}
         testID="session-close"
       >
-        <Ionicons name="close" size={22} color={theme.sub} />
+        <Ionicons name="close" size={26} color={theme.ink} />
       </Pressable>
 
       <Animated.View
         style={[styles.lineWrap, { opacity: fade, transform: [{ translateY: rise }] }]}
       >
-        <DisplayText style={[styles.line, { color: theme.ink }]} testID="session-line">
-          {line?.text ?? ""}
-        </DisplayText>
+        <SpeechBubble style={styles.bubble}>
+          <SpokenLine
+            text={line?.text ?? ""}
+            color={theme.onBubble}
+            progress={progress}
+            testID="session-line"
+          />
+        </SpeechBubble>
       </Animated.View>
 
       {/* Seven marks rather than a bar. A bar measures how much is left, which
@@ -169,7 +197,7 @@ const ListeningSession = ({ lines, voice, onFinish, onClose }) => {
         style={styles.control}
         testID="session-toggle"
       >
-        <Ionicons name={playing ? "pause" : "play"} size={26} color={theme.accent} />
+        <Ionicons name={playing ? "pause" : "play"} size={30} color={theme.ink} />
       </Pressable>
     </View>
   );
@@ -178,11 +206,22 @@ const ListeningSession = ({ lines, voice, onFinish, onClose }) => {
 export default ListeningSession;
 
 const styles = StyleSheet.create({
-  wrap: { flex: 1, alignItems: "center", justifyContent: "center", padding: spacing.xl },
+  wrap: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: spacing.lg,
+  },
   close: { position: "absolute", top: spacing.xxl, right: spacing.xl, padding: spacing.sm },
-  lineWrap: { flex: 1, alignItems: "center", justifyContent: "center" },
-  line: { ...type.affirmation, fontSize: 30, lineHeight: 44, textAlign: "center" },
+  lineWrap: {
+    flex: 1,
+    alignSelf: "stretch",
+    justifyContent: "center",
+    paddingTop: 88,
+    paddingBottom: TAIL_HEIGHT + spacing.xl,
+  },
+  bubble: { minHeight: 300, paddingHorizontal: 26, paddingVertical: spacing.xxl },
   dots: { flexDirection: "row", gap: spacing.sm, marginBottom: spacing.xl },
-  dot: { width: 6, height: 6, borderRadius: 3 },
+  dot: { width: 7, height: 7, borderRadius: 4 },
   control: { padding: spacing.md, marginBottom: spacing.xl },
 });

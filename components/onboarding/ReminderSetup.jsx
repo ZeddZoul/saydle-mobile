@@ -133,7 +133,7 @@ const ReminderSetup = ({ value, onChange, onCommit, compact = false, disabled = 
               {t("onboarding.howMany")}
             </Text>
             <Animated.View style={{ transform: [{ scale: pop }] }}>
-              <DisplayText weight="bold" style={[styles.count, { color: theme.accent }]}>
+              <DisplayText weight="bold" style={[styles.count, { color: theme.ink }]}>
                 {settings.count}×
               </DisplayText>
             </Animated.View>
@@ -197,7 +197,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   previewIconText: {
-    color: colors.white,
+    color: colors.onAccent,
     fontSize: 20,
   },
   previewBody: {
@@ -231,7 +231,7 @@ const styles = StyleSheet.create({
   },
   count: {
     fontSize: 22,
-    color: colors.coral,
+    color: colors.ink,
   },
   scaleRow: {
     flexDirection: "row",

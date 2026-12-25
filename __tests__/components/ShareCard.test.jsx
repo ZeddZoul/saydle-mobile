@@ -1,3 +1,4 @@
+import { StyleSheet } from "react-native";
 import { render } from "@testing-library/react-native";
 import ShareCard, { RATIOS } from "../../components/ShareCard.jsx";
 import { getTheme } from "../../theme/themes.js";
@@ -16,7 +17,7 @@ describe("ShareCard", () => {
 
   it("carries the wordmark, so a shared card is recognisably Saydle", async () => {
     const { findByText } = await render(<ShareCard {...props} />);
-    expect(await findByText("SAYDLE")).toBeTruthy();
+    expect(await findByText("Saydle")).toBeTruthy();
   });
 
   it("dates the card, quietly", async () => {
@@ -46,17 +47,10 @@ describe("ShareCard", () => {
     const midnight = getTheme("midnight");
     const { findByText } = await render(<ShareCard {...props} theme={midnight} />);
 
-    const wordmark = await findByText("SAYDLE");
-    const style = Array.isArray(wordmark.props.style)
-      ? Object.assign({}, ...wordmark.props.style.filter(Boolean))
-      : wordmark.props.style;
+    const wordmark = await findByText("Saydle");
+    const style = StyleSheet.flatten(wordmark.props.style);
 
-    expect(style.color).toBe(midnight.accent);
-  });
-
-  it("carries the theme's artwork, like every other Saydle surface", async () => {
-    const { findByTestId } = await render(<ShareCard {...props} />);
-    expect(await findByTestId("theme-artwork")).toBeTruthy();
+    expect(style.color).toBe(midnight.ink);
   });
 
   it("stays capturable — the ref must reach a real view", async () => {

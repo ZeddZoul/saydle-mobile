@@ -51,7 +51,7 @@ describe("with the widget module present", () => {
     const payload = JSON.parse(json);
 
     expect(payload.days[0].text).toBe("I am allowed to start small.");
-    expect(payload.theme.accent).toBe(getTheme("dawn").accent);
+    expect(payload.theme.accent).toBe(getTheme("dawn").onBubble);
   });
 
   it("addresses the App Group and key the iOS module reads", () => {

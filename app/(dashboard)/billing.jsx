@@ -286,7 +286,7 @@ const Billing = () => {
                     well, and there is nothing to show if it never landed. */}
                 {subscription?.sampleLine ? (
                   <View style={[styles.sample, { borderColor: theme.border }]}>
-                    <Text style={[styles.sampleEyebrow, { color: theme.accent }]}>
+                    <Text style={[styles.sampleEyebrow, { color: theme.ink }]}>
                       {t("billing.sampleEyebrow")}
                     </Text>
                     <DisplayText style={[styles.sampleText, { color: theme.ink }]}>

@@ -1,5 +1,6 @@
 import { render, fireEvent } from "@testing-library/react-native";
 import Practice from "../../app/(dashboard)/practice.jsx";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AuthProvider } from "../../contexts/AuthContext.jsx";
 import { todayLocal } from "../../lib/dates.js";
 
@@ -74,11 +75,18 @@ const makeClient = () => ({
   streak: jest.fn(async () => ({ current: 0, practicedOn: [] })),
 });
 
+const metrics = {
+  frame: { x: 0, y: 0, width: 390, height: 844 },
+  insets: { top: 47, left: 0, right: 0, bottom: 34 },
+};
+
 const renderPractice = () =>
   render(
-    <AuthProvider store={makeStore()} cache={makeCache()} client={makeClient()}>
-      <Practice />
-    </AuthProvider>,
+    <SafeAreaProvider initialMetrics={metrics}>
+      <AuthProvider store={makeStore()} cache={makeCache()} client={makeClient()}>
+        <Practice />
+      </AuthProvider>
+    </SafeAreaProvider>,
   );
 
 beforeEach(() => {

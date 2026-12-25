@@ -233,7 +233,7 @@ const ShareSheet = ({ visible, affirmation, lines = null, date, onClose }) => {
                     testID={`share-theme-${option.slug}`}
                     style={[
                       styles.swatch,
-                      { backgroundColor: option.gradient[1] },
+                      { backgroundColor: option.bubble },
                       slug === option.slug && { borderColor: appTheme.accent, borderWidth: 3 },
                     ]}
                   />
@@ -315,7 +315,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
   },
   pillText: { fontSize: 14, fontWeight: "600" },
-  pillTextActive: { color: colors.white },
+  pillTextActive: { color: colors.onAccent },
   swatch: {
     width: 40,
     height: 40,

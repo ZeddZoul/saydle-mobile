@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
   },
   keepBusy: { opacity: 0.45 },
   keepText: {
-    color: colors.white,
+    color: colors.onAccent,
     fontSize: 15,
     fontWeight: "700",
   },

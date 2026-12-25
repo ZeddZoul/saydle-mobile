@@ -71,7 +71,7 @@ const StreakPreview = () => {
                 </Text>
                 <View style={[styles.dot, day.seen && styles.dotSeen]}>
                   {day.seen ? (
-                    <Ionicons name="checkmark" size={13} color={colors.white} />
+                    <Ionicons name="checkmark" size={13} color={colors.onAccent} />
                   ) : null}
                 </View>
               </FadeInView>
@@ -98,7 +98,7 @@ const styles = StyleSheet.create({
   numeral: {
     fontSize: 108,
     lineHeight: 124,
-    color: colors.coral,
+    color: colors.ink,
   },
   card: {
     backgroundColor: "rgba(255,255,255,0.35)",
@@ -122,7 +122,7 @@ const styles = StyleSheet.create({
   },
   weekdayToday: {
     fontWeight: "700",
-    color: colors.coral,
+    color: colors.ink,
   },
   dot: {
     width: 26,

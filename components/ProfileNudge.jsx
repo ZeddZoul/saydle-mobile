@@ -121,7 +121,7 @@ const ProfileNudge = ({ suggestion, completeness, onAnswer, onDismiss, style }) 
     >
       <View style={styles.header}>
         <Ionicons name="sparkles-outline" size={15} color={theme.accent} />
-        <Text style={[styles.eyebrow, { color: theme.accent }]}>{t("nudge.eyebrow")}</Text>
+        <Text style={[styles.eyebrow, { color: theme.ink }]}>{t("nudge.eyebrow")}</Text>
       </View>
 
       {completeness ? (
@@ -268,7 +268,7 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
   pillTextSelected: {
-    color: colors.white,
+    color: colors.onAccent,
   },
   input: {
     fontSize: 16,
@@ -309,7 +309,7 @@ const styles = StyleSheet.create({
     opacity: 0.45,
   },
   saveText: {
-    color: colors.white,
+    color: colors.onAccent,
     fontSize: 15,
     fontWeight: "700",
   },

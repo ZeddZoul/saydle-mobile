@@ -412,7 +412,7 @@ const styles = StyleSheet.create({
     color: colors.inkFaint,
   },
   counterNearLimit: {
-    color: colors.coral,
+    color: colors.ink,
   },
   footer: {
     paddingHorizontal: spacing.xl,

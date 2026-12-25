@@ -41,7 +41,7 @@ const LanguagePicker = ({ value, onChange, disabled = false }) => {
               active && { borderColor: theme.accent, backgroundColor: theme.accent },
             ]}
           >
-            {active ? <Ionicons name="checkmark" size={15} color={colors.white} /> : null}
+            {active ? <Ionicons name="checkmark" size={15} color={colors.onAccent} /> : null}
             <Text style={[styles.label, { color: theme.sub }, active && styles.labelActive]}>
               {LOCALE_NAMES[locale]}
             </Text>
@@ -74,6 +74,6 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
   labelActive: {
-    color: colors.white,
+    color: colors.onAccent,
   },
 });

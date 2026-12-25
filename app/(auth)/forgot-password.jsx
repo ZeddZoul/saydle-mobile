@@ -262,7 +262,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.xl,
   },
   footerLink: {
-    color: colors.coral,
+    color: colors.ink,
     fontWeight: "700",
     fontSize: 15,
   },

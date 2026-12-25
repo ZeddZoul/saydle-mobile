@@ -433,7 +433,7 @@ const styles = StyleSheet.create({
     ...shadow.button,
   },
   avatarText: {
-    color: colors.white,
+    color: colors.onAccent,
     fontSize: 26,
   },
   name: {
@@ -505,7 +505,7 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
   chipTextActive: {
-    color: colors.white,
+    color: colors.onAccent,
   },
   hint: {
     fontSize: 13,

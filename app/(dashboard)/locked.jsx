@@ -241,7 +241,7 @@ const LockedScreen = () => {
                   { borderColor: theme.border, backgroundColor: theme.surface },
                 ]}
               >
-                <Text style={[styles.eyebrow, { color: theme.accent }]}>
+                <Text style={[styles.eyebrow, { color: theme.ink }]}>
                   {t("billing.sampleEyebrow")}
                 </Text>
                 <DisplayText style={[styles.sampleText, { color: theme.ink }]}>

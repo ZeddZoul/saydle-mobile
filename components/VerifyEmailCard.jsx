@@ -55,14 +55,14 @@ const VerifyEmailCard = ({ style, compact = false }) => {
         onPress={() => setExpanded(true)}
         accessibilityRole="button"
         accessibilityLabel={t("verify.eyebrow")}
-        style={[styles.bar, style]}
+        style={[styles.bar, { backgroundColor: theme.surface }, style]}
         testID="verify-bar"
       >
-        <Ionicons name="mail-outline" size={15} color={colors.coral} />
-        <Text style={styles.barText} numberOfLines={1}>
+        <Ionicons name="mail-outline" size={15} color={theme.accent} />
+        <Text style={[styles.barText, { color: theme.ink }]} numberOfLines={1}>
           {t("verify.eyebrow")}
         </Text>
-        <Ionicons name="chevron-forward" size={15} color={colors.inkFaint} />
+        <Ionicons name="chevron-forward" size={15} color={theme.sub} />
       </Pressable>
     );
   }
@@ -98,7 +98,7 @@ const VerifyEmailCard = ({ style, compact = false }) => {
     >
       <View style={styles.header}>
         <Ionicons name="mail-outline" size={15} color={theme.accent} />
-        <Text style={[styles.eyebrow, { color: theme.accent }]}>{t("verify.eyebrow")}</Text>
+        <Text style={[styles.eyebrow, { color: theme.ink }]}>{t("verify.eyebrow")}</Text>
       </View>
 
       {/* Interpolating an address we do not have reads as a typo — "Is  right?"
@@ -159,7 +159,7 @@ const VerifyEmailCard = ({ style, compact = false }) => {
           hitSlop={8}
           style={styles.later}
         >
-          <Text style={[styles.laterText, { color: theme.accent }]}>{t("verify.resend")}</Text>
+          <Text style={[styles.laterText, { color: theme.ink }]}>{t("verify.resend")}</Text>
         </Pressable>
 
         <Pressable
@@ -190,12 +190,8 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.md,
     borderRadius: radius.pill,
-    // Lighter than a card on purpose: this floats over the affirmation, and the
-    // line behind it should still read through. Matches the translucency the
-    // floating chrome uses rather than inventing a third weight.
-    backgroundColor: "rgba(255,255,255,0.42)",
   },
-  barText: { flex: 1, fontSize: 13, fontWeight: "600", color: colors.ink },
+  barText: { flex: 1, fontSize: 13, fontWeight: "600" },
   card: {
     width: "100%",
     borderRadius: radius.xl,
@@ -263,7 +259,7 @@ const styles = StyleSheet.create({
     opacity: 0.45,
   },
   submitText: {
-    color: colors.white,
+    color: colors.onAccent,
     fontSize: 15,
     fontWeight: "700",
   },

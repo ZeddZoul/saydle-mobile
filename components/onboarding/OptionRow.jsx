@@ -31,7 +31,7 @@ const OptionRow = ({ label, selected, multi = false, onPress, disabled = false }
         style={[
           styles.label,
           { color: theme.ink },
-          selected && [styles.labelSelected, { color: theme.accent }],
+          selected && [styles.labelSelected, { color: theme.ink }],
         ]}
       >
         {label}
@@ -43,7 +43,7 @@ const OptionRow = ({ label, selected, multi = false, onPress, disabled = false }
           selected && { backgroundColor: theme.accent, borderColor: theme.accent },
         ]}
       >
-        {selected ? <Ionicons name="checkmark" size={15} color={colors.white} /> : null}
+        {selected ? <Ionicons name="checkmark" size={15} color={colors.onAccent} /> : null}
       </View>
     </Pressable>
   );
@@ -76,7 +76,7 @@ const styles = StyleSheet.create({
     paddingRight: spacing.md,
   },
   labelSelected: {
-    color: colors.coral,
+    color: colors.ink,
     fontWeight: "600",
   },
   indicator: {

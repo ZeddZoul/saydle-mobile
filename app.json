@@ -11,7 +11,7 @@
     "splash": {
       "image": "./assets/adaptive-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#F7CAC5"
+      "backgroundColor": "#FFE9E4"
     },
     "ios": {
       "supportsTablet": false,
@@ -46,7 +46,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#F7CAC5",
+        "backgroundColor": "#FFE9E4",
         "monochromeImage": "./assets/monochrome-icon.png"
       },
       "edgeToEdgeEnabled": true,
@@ -62,7 +62,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#F7CAC5",
+          "backgroundColor": "#FFE9E4",
           "image": "./assets/adaptive-icon.png",
           "imageWidth": 220,
           "resizeMode": "contain"

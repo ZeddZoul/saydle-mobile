@@ -17,54 +17,61 @@
   .plate {
     width: 1024px;
     height: 1024px;
-    display: grid;
-    place-items: center;
     position: relative;
     overflow: hidden;
   }
-  /* Full-bleed variant: the theme's own gradient, so the icon on the home
+  /* Full-bleed variant: the theme's own page colour, so the icon on the home
      screen is the same field the app opens into. */
-  .plate.bleed {
-    background: linear-gradient(135deg, GRADIENT_START 0%, GRADIENT_END 100%);
+  .plate.full {
+    background: PAGE;
   }
-  .plate.bleed::before {
-    /* The same warm upper-trailing glow the app, widget and share card carry. */
-    content: "";
+  /* The mark: components/SpeechBubble.jsx, holding the S. Placed so bubble and
+     tail together sit centred. */
+  .mark {
     position: absolute;
-    width: 1500px;
-    height: 1500px;
-    border-radius: 50%;
-    top: -640px;
-    right: -560px;
-    background: radial-gradient(circle, GLOW 0%, GLOW_FADE 70%);
+    left: 172px;
+    top: 164px;
+    width: 680px;
+    height: 576px;
+    transform-origin: 340px 348px;
   }
-  .word {
-    position: relative;
-    z-index: 1;
+  /* Android shows only the central 72dp of the 108dp canvas, and guarantees only
+     a 66dp circle. The mark has to clear that circle by its corners. */
+  .safe .mark {
+    transform: scale(0.62);
+  }
+  .mark svg {
+    position: absolute;
+    left: 0;
+    top: 0;
+    overflow: visible;
+  }
+  .mark path {
+    fill: BUBBLE;
+  }
+  .s {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
     font-family: "Fraunces";
     font-weight: 700;
-    color: INK;
+    font-size: 520px;
     line-height: 1;
-    white-space: nowrap;
-    /* Optical, not metric: Fraunces' descender on the 'y' makes a metrically
-       centred wordmark sit low in the frame. */
-    transform: translateY(-2.2%);
-  }
-  /* Sized so the mark clears Android's mask.
-     The adaptive canvas is 108dp; only the central 72dp is ever shown, and only
-     a 66dp circle is guaranteed on every launcher shape. A wide wordmark has to
-     fit that circle by its DIAGONAL, not its width — measured against the guide
-     circle, anything above this crops the S and the e on a round launcher. */
-  .safe .word {
-    font-size: 176px;
-  }
-  .full .word {
-    font-size: 236px;
-  }
-  .mono .word {
-    color: #000;
+    color: INK;
+    /* Optical: the line box leaves room for a descender the S does not have. */
+    transform: translateY(-2%);
   }
 </style>
 <body>
-  <div class="plate BODY_CLASS"><div class="word">Saydle</div></div>
+  <div class="plate BODY_CLASS">
+    <div class="mark">
+      <svg width="680" height="712" viewBox="0 0 680 712">
+        <path
+          d="M160 0H520A160 160 0 0 1 680 160V416A160 160 0 0 1 520 576H302L150 700Q126 716 126 686V572A160 160 0 0 1 0 416V160A160 160 0 0 1 160 0Z"
+        />
+      </svg>
+      <div class="s">S</div>
+    </div>
+  </div>
 </body>

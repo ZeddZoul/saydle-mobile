@@ -2,93 +2,45 @@ import { StyleSheet, Pressable, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import DisplayText from "./DisplayText.jsx";
 import { useAppTheme } from "../contexts/ThemeContext.jsx";
 import { useT } from "../lib/i18n.js";
-import { radius, spacing } from "../theme/tokens.js";
+import { spacing } from "../theme/tokens.js";
+
+/** What the two rows occupy, for the page that has to sit between them. */
+export const CHROME_TOP = 68;
+export const CHROME_BOTTOM = 76;
 
 /**
- * The app's controls, floating over the affirmation instead of framing it.
+ * Today's controls: the name at the top, three places to go at the bottom.
  *
- * A header bar and a tab bar between them take about 170dp — on a phone that is
- * a quarter of the screen spent on furniture, permanently, around a product
- * whose entire content is one sentence. These float instead: the backdrop runs
- * edge to edge, the line sits in open space, and the controls are there when
- * you look for them.
- *
- * Everything here is translucent and theme-coloured rather than white, so the
- * chrome belongs to whatever theme is on rather than sitting on top of it.
+ * They float over the feed rather than framing it, so a swipe that starts
+ * anywhere still turns the page. Bare icons, no pills: the bubble is the only
+ * shape on this screen, and anything outlined next to it competes.
  */
-const Pill = ({ icon, label, onPress, accessibilityLabel, testID, theme, wide }) => (
+const Item = ({ icon, label, onPress, testID, theme }) => (
   <Pressable
     onPress={() => {
       Haptics.selectionAsync().catch(() => {});
       onPress?.();
     }}
     accessibilityRole="button"
-    accessibilityLabel={accessibilityLabel ?? label}
+    accessibilityLabel={label}
     testID={testID}
-    style={({ pressed }) => [
-      styles.pill,
-      wide && styles.pillWide,
-      {
-        backgroundColor: theme.dark ? "rgba(255,255,255,0.14)" : "rgba(255,255,255,0.55)",
-        borderColor: theme.border,
-      },
-      pressed && styles.pressed,
-    ]}
+    style={({ pressed }) => [styles.item, pressed && styles.pressed]}
   >
-    <Ionicons name={icon} size={18} color={theme.ink} />
-    {label ? <Text style={[styles.pillText, { color: theme.ink }]}>{label}</Text> : null}
+    <Ionicons name={icon} size={24} color={theme.ink} />
+    <Text
+      style={[styles.itemText, { color: theme.ink }]}
+      numberOfLines={1}
+      maxFontSizeMultiplier={1.3}
+    >
+      {label}
+    </Text>
   </Pressable>
 );
 
-/**
- * How many they have kept, and how far to the next handful.
- *
- * Deliberately not a streak. A streak counts days you did not miss, which on a
- * bad week is a list of failures; this counts lines that landed, which can only
- * ever go up.
- */
-const KeptMeter = ({ kept, goal, theme }) => {
-  const filled = Math.min(1, goal === 0 ? 0 : (kept % goal || (kept > 0 ? goal : 0)) / goal);
-
-  return (
-    <View
-      style={[
-        styles.meter,
-        {
-          backgroundColor: theme.dark ? "rgba(255,255,255,0.14)" : "rgba(255,255,255,0.55)",
-          borderColor: theme.border,
-        },
-      ]}
-      accessibilityRole="progressbar"
-      accessible
-      accessibilityValue={{ min: 0, max: goal, now: kept % goal }}
-      testID="kept-meter"
-    >
-      <Ionicons name="heart" size={15} color={theme.accent} />
-      <Text style={[styles.meterText, { color: theme.ink }]}>
-        {kept % goal}/{goal}
-      </Text>
-      <View style={[styles.track, { backgroundColor: theme.border }]}>
-        <View
-          style={[styles.fill, { width: `${filled * 100}%`, backgroundColor: theme.accent }]}
-        />
-      </View>
-    </View>
-  );
-};
-
-const FloatingChrome = ({
-  kept = 0,
-  goal = 5,
-  onProfile,
-  onPremium,
-  onCategories,
-  onPractice,
-  onThemes,
-  entitled = false,
-}) => {
+const FloatingChrome = ({ onProfile, onFavorites, onPractice, onThemes }) => {
   const { t } = useT();
   const { theme } = useAppTheme();
   const insets = useSafeAreaInsets();
@@ -109,47 +61,47 @@ const FloatingChrome = ({
       style={[styles.overlay, { paddingTop: insets.top, paddingBottom: insets.bottom }]}
       pointerEvents="box-none"
     >
-      <View style={styles.row} pointerEvents="box-none">
-        <Pill
-          icon="person-outline"
-          onPress={onProfile}
+      <View style={styles.top} pointerEvents="box-none">
+        <Pressable
+          onPress={() => {
+            Haptics.selectionAsync().catch(() => {});
+            onProfile?.();
+          }}
+          accessibilityRole="button"
           accessibilityLabel={t("tabs.profile")}
           testID="chrome-profile"
-          theme={theme}
-        />
+          style={({ pressed }) => [styles.corner, pressed && styles.pressed]}
+        >
+          <Ionicons name="person-outline" size={24} color={theme.ink} />
+        </Pressable>
 
-        <KeptMeter kept={kept} goal={goal} theme={theme} />
+        <DisplayText weight="bold" style={[styles.wordmark, { color: theme.ink }]}>
+          Saydle
+        </DisplayText>
 
-        <Pill
-          icon={entitled ? "diamond" : "diamond-outline"}
-          onPress={onPremium}
-          accessibilityLabel={t("billing.title")}
-          testID="chrome-premium"
-          theme={theme}
-        />
+        {/* Balances the corner button, so the name stays centred. */}
+        <View style={styles.corner} pointerEvents="none" />
       </View>
 
-      <View style={styles.row} pointerEvents="box-none">
-        <Pill
+      <View style={styles.bottom} pointerEvents="box-none">
+        <Item
           icon="heart-outline"
           label={t("tabs.favorites")}
-          onPress={onCategories}
-          testID="chrome-categories"
+          onPress={onFavorites}
+          testID="chrome-favorites"
           theme={theme}
-          wide
         />
-        <Pill
-          icon="flower-outline"
+        <Item
+          icon="chatbubble-outline"
           label={t("tabs.practice")}
           onPress={onPractice}
           testID="chrome-practice"
           theme={theme}
-          wide
         />
-        <Pill
-          icon="color-palette-outline"
+        <Item
+          icon="contrast-outline"
+          label={t("profile.theme")}
           onPress={onThemes}
-          accessibilityLabel={t("profile.theme")}
           testID="chrome-themes"
           theme={theme}
         />
@@ -166,45 +118,21 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     paddingHorizontal: spacing.lg,
   },
-  row: {
+  top: {
+    height: CHROME_TOP,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    gap: spacing.sm,
-    paddingVertical: spacing.md,
   },
-  pill: {
-    height: 46,
-    minWidth: 46,
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.pill,
-    borderWidth: 1,
+  corner: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  wordmark: { fontSize: 25, letterSpacing: -0.4 },
+  bottom: {
+    height: CHROME_BOTTOM,
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
-    gap: spacing.xs,
+    justifyContent: "space-between",
   },
-  pillWide: { paddingHorizontal: spacing.lg },
-  pillText: { fontSize: 14, fontWeight: "600" },
-  pressed: { opacity: 0.7 },
-  meter: {
-    flex: 1,
-    height: 40,
-    marginHorizontal: spacing.sm,
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.xs,
-  },
-  meterText: { fontSize: 13, fontWeight: "700" },
-  track: {
-    flex: 1,
-    height: 5,
-    borderRadius: radius.pill,
-    marginLeft: spacing.xs,
-    overflow: "hidden",
-  },
-  fill: { height: "100%", borderRadius: radius.pill },
+  item: { width: 104, height: 56, alignItems: "center", justifyContent: "center", gap: 4 },
+  itemText: { fontSize: 12, fontWeight: "600" },
+  pressed: { opacity: 0.6 },
 });

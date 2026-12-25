@@ -13,10 +13,13 @@ import * as Haptics from "expo-haptics";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect } from "expo-router";
 import GradientBackground from "./GradientBackground.jsx";
+import AffirmationBubble from "./AffirmationBubble.jsx";
+import { CHROME_BOTTOM, CHROME_TOP } from "./FloatingChrome.jsx";
 import LineArt from "./LineArt.jsx";
 import DisplayText from "./DisplayText.jsx";
 import ReportButton from "./ReportButton.jsx";
 import ShareSheet from "./ShareSheet.jsx";
+import { TAIL_HEIGHT } from "./SpeechBubble.jsx";
 import OfflineBanner from "./OfflineBanner";
 import { useAppTheme } from "../contexts/ThemeContext.jsx";
 import { useFavorites } from "../hooks/useFavorites.js";
@@ -36,24 +39,33 @@ import { spacing, type } from "../theme/tokens.js";
  * the curated bank, a subscriber the batch written for them. Both arrive as
  * the same shape with real ids, so this component never asks which.
  *
+ * `reserve` is the height of anything floating above the bottom row; the bubble
+ * shortens to clear it, so a card never sits on the line's own controls.
+ *
  * `chrome` is whatever floats above it — Today passes the full FloatingChrome,
  * anything else passes a FloatingHeader. Keeping that out of here is what lets
  * one implementation serve both without either growing a mode flag.
  */
-const Page = ({ item, height, theme, favorited, saved, onFavorite, onSave, onShare, t }) => (
-  <View style={[styles.page, { height }]} testID="library-page">
-    <DisplayText style={[styles.text, { color: theme.ink }]}>{item.text}</DisplayText>
-
-    <View style={styles.actions}>
-      <Pressable
-        onPress={onShare}
-        accessibilityRole="button"
-        accessibilityLabel={t("today.share")}
-        hitSlop={12}
-      >
-        <Ionicons name="share-outline" size={26} color={theme.sub} />
-      </Pressable>
-
+const Page = ({
+  item,
+  height,
+  reserve,
+  theme,
+  favorited,
+  saved,
+  onFavorite,
+  onSave,
+  onShare,
+  t,
+}) => (
+  <View
+    style={[styles.page, { height }, { paddingBottom: CHROME_BOTTOM + TAIL_HEIGHT + reserve }]}
+    testID="library-page"
+  >
+    <AffirmationBubble
+      text={item.text}
+      leading={<ReportButton affirmation={item} color={theme.onBubble} />}
+    >
       {/* A heart is a reaction; a bookmark is an intention. Two controls,
           because collapsing them loses which one they meant. */}
       <Pressable
@@ -64,7 +76,11 @@ const Page = ({ item, height, theme, favorited, saved, onFavorite, onSave, onSha
         hitSlop={12}
         testID="library-favorite"
       >
-        <Ionicons name={favorited ? "heart" : "heart-outline"} size={28} color={theme.accent} />
+        <Ionicons
+          name={favorited ? "heart" : "heart-outline"}
+          size={27}
+          color={theme.onBubble}
+        />
       </Pressable>
 
       <Pressable
@@ -77,17 +93,24 @@ const Page = ({ item, height, theme, favorited, saved, onFavorite, onSave, onSha
       >
         <Ionicons
           name={saved ? "bookmark" : "bookmark-outline"}
-          size={26}
-          color={theme.accent}
+          size={25}
+          color={theme.onBubble}
         />
       </Pressable>
 
-      <ReportButton affirmation={item} color={theme.sub} />
-    </View>
+      <Pressable
+        onPress={onShare}
+        accessibilityRole="button"
+        accessibilityLabel={t("today.share")}
+        hitSlop={12}
+      >
+        <Ionicons name="share-outline" size={25} color={theme.onBubble} />
+      </Pressable>
+    </AffirmationBubble>
   </View>
 );
 
-const AffirmationFeed = ({ chrome }) => {
+const AffirmationFeed = ({ chrome, reserve = 0 }) => {
   const { t } = useT();
   const { theme } = useAppTheme();
   const { height } = useWindowDimensions();
@@ -212,6 +235,9 @@ const AffirmationFeed = ({ chrome }) => {
             <Page
               item={item}
               height={pageHeight || height}
+              // Capped: on a small phone a tall card may cover the bubble's
+              // foot, which beats squeezing the line out of its own bubble.
+              reserve={Math.min(reserve, (pageHeight || height) * 0.36)}
               theme={theme}
               t={t}
               favorited={isFavorite(item.id)}
@@ -258,22 +284,10 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     padding: spacing.xl,
   },
+  // Between the two rows of controls that float over the list.
   page: {
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: spacing.xl,
-  },
-  text: {
-    ...type.display,
-    fontSize: 30,
-    lineHeight: 42,
-    textAlign: "center",
-  },
-  actions: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.xl,
-    marginTop: spacing.xxl,
+    paddingTop: CHROME_TOP,
+    paddingHorizontal: spacing.lg,
   },
   lockedTitle: { ...type.sectionTitle, fontSize: 22, textAlign: "center" },
   lockedBody: { fontSize: 15, lineHeight: 22, textAlign: "center" },

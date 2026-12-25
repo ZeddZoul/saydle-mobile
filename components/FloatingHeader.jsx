@@ -5,7 +5,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import DisplayText from "./DisplayText.jsx";
 import { useAppTheme } from "../contexts/ThemeContext.jsx";
 import { useT } from "../lib/i18n.js";
-import { radius, spacing, type } from "../theme/tokens.js";
+import { spacing, type } from "../theme/tokens.js";
 
 /**
  * A title and a way back, for the screens that are not Today.
@@ -14,8 +14,8 @@ import { radius, spacing, type } from "../theme/tokens.js";
  * reached from the floating controls would otherwise be a dead end with no
  * label — which is a worse failure than the header bar ever was.
  *
- * Same language as FloatingChrome: a translucent pill over the backdrop rather
- * than a bar carved out of it.
+ * Same language as FloatingChrome: a bare icon on the page rather than a bar
+ * carved out of it.
  */
 /**
  * How much room the header needs above scrolling content.
@@ -52,16 +52,9 @@ const FloatingHeader = ({ title, onBack, trailing = null }) => {
           accessibilityLabel={t("common.back")}
           hitSlop={12}
           testID="floating-back"
-          style={({ pressed }) => [
-            styles.button,
-            {
-              backgroundColor: theme.dark ? "rgba(255,255,255,0.14)" : "rgba(255,255,255,0.55)",
-              borderColor: theme.border,
-            },
-            pressed && styles.pressed,
-          ]}
+          style={({ pressed }) => [styles.button, pressed && styles.pressed]}
         >
-          <Ionicons name="chevron-back" size={20} color={theme.ink} />
+          <Ionicons name="chevron-back" size={26} color={theme.ink} />
         </Pressable>
 
         {title ? (
@@ -71,10 +64,7 @@ const FloatingHeader = ({ title, onBack, trailing = null }) => {
         ) : null}
 
         {/* The right side either carries a real control or reserves the back
-            button's width, so the title stays optically centred either way.
-            The empty spacer is deliberately NOT styles.button: that carries a
-            border, and with no borderColor set it renders as a black ring — a
-            control that looks tappable and does nothing. */}
+            button's width, so the title stays optically centred either way. */}
         {trailing ?? <View style={styles.spacer} pointerEvents="none" />}
       </View>
     </SafeAreaView>
@@ -101,12 +91,10 @@ const styles = StyleSheet.create({
   button: {
     width: BUTTON,
     height: BUTTON,
-    borderRadius: radius.pill,
-    borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
   },
   spacer: { width: BUTTON, height: BUTTON },
-  title: { ...type.sectionTitle, fontSize: 18 },
+  title: { ...type.sectionTitle, fontSize: 20 },
   pressed: { opacity: 0.7 },
 });

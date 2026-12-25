@@ -1,4 +1,4 @@
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, FlatList, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { useRouter } from "expo-router";
@@ -6,10 +6,11 @@ import GradientBackground from "../../components/GradientBackground.jsx";
 import LineArt from "../../components/LineArt.jsx";
 import FloatingHeader, { FLOATING_HEADER_INSET } from "../../components/FloatingHeader.jsx";
 import DisplayText from "../../components/DisplayText.jsx";
+import LineBubble from "../../components/LineBubble.jsx";
 import OfflineBanner from "../../components/OfflineBanner";
 import Button from "../../components/Button";
 import { useSaved } from "../../hooks/useSaved.js";
-import { radius, shadow, spacing, type } from "../../theme/tokens.js";
+import { spacing, type } from "../../theme/tokens.js";
 import { useT } from "../../lib/i18n.js";
 import { useAppTheme } from "../../contexts/ThemeContext.jsx";
 
@@ -85,22 +86,15 @@ const Saved = () => {
             <Text style={[styles.emptyText, { color: theme.sub }]}>{t("saved.empty")}</Text>
           </View>
         }
-        renderItem={({ item }) => (
-          <View style={[styles.card, { backgroundColor: theme.surfaceStrong }]}>
-            <DisplayText weight="regular" style={[styles.cardText, { color: theme.ink }]}>
-              {item.affirmation.text}
-            </DisplayText>
-            <Pressable
-              onPress={() => remove(item.affirmation)}
-              accessibilityRole="button"
-              accessibilityLabel={t("saved.remove", { text: item.affirmation.text })}
-              hitSlop={10}
-              style={styles.mark}
-              testID={`saved-remove-${item.affirmation.id}`}
-            >
-              <Ionicons name="bookmark" size={22} color={theme.accent} />
-            </Pressable>
-          </View>
+        renderItem={({ item, index }) => (
+          <LineBubble
+            text={item.affirmation.text}
+            index={index}
+            icon="bookmark"
+            onPress={() => remove(item.affirmation)}
+            accessibilityLabel={t("saved.remove", { text: item.affirmation.text })}
+            testID={`saved-remove-${item.affirmation.id}`}
+          />
         )}
       />
     </GradientBackground>
@@ -116,7 +110,7 @@ const styles = StyleSheet.create({
     padding: spacing.xl,
   },
   list: {
-    padding: spacing.xl,
+    padding: spacing.lg,
     // After the shorthand, never before it — the shorthand resets it (see the
     // gotcha in CLAUDE.md). The header floats, so the list reserves its space.
     paddingTop: FLOATING_HEADER_INSET,
@@ -138,22 +132,6 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     textAlign: "center",
     maxWidth: 260,
-  },
-  card: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.md,
-    padding: spacing.lg,
-    borderRadius: radius.lg,
-    ...shadow.card,
-  },
-  cardText: {
-    flex: 1,
-    fontSize: 17,
-    lineHeight: 24,
-  },
-  mark: {
-    padding: spacing.xs,
   },
   lockedTitle: {
     fontSize: 22,

@@ -1,30 +1,32 @@
 /**
  * Affirmation themes — the palette the whole app is rendered in.
  *
- * Each theme is SELF-CONTAINED: backdrop, type colours, accent, and surface
- * colours. Components pull everything from the active theme rather than the
- * brand tokens, otherwise a coral avatar strands itself on a green backdrop.
+ * Every theme is the same idea in different colours: one flat page, one speech
+ * bubble holding the line. Components pull everything from the active theme
+ * rather than the brand tokens, otherwise a coral avatar strands itself on a
+ * green page.
  *
- * Contrast is part of the definition, not an afterthought: a dark backdrop
- * needs light type, and an affirmation nobody can read is a broken feature.
- *
- *   gradient    page backdrop, top → bottom
- *   ink / sub   primary / secondary type
- *   accent      interactive colour (buttons, selection, the heart)
- *   accentSoft  lighter accent, for the primary button's gradient
- *   surface     translucent card fill that sits on the backdrop
+ *   gradient    page colour. Flat on purpose, and still a pair, because the
+ *               home-screen widgets are handed a start and an end
+ *   ink / sub   primary / secondary type on the page
+ *   bubble      the speech bubble, with `onBubble` for everything inside it
+ *   bubbleAlt   the second voice, for lists where bubbles alternate
+ *   card        the third, and the quiet bubble used while practising
+ *   button      the main button, with `onButton` for its label
+ *   accent      fills and icons: selection, ticks, switches. Never small text —
+ *               it is picked to be looked at, not read
+ *   surface     translucent card fill that sits on the page
  *   border      hairlines: chip outlines, unfilled dots
- *   danger      destructive actions and error text, legible on THIS backdrop
- *   dark        backdrop is dark, so chrome should sit with it
- *
- * Gradients only for now — real photo/video themes need an asset pipeline. When
- * art arrives, add `image`/`video` here and teach the background to render it.
+ *   danger      destructive actions and error text, legible on THIS page
+ *   dark        page is dark, so chrome should sit with it
  */
 const light = {
-  surface: "rgba(255,255,255,0.35)",
-  surfaceStrong: "rgba(255,255,255,0.72)",
-  // A shade below the brand red, which was picked to sit on white and lands at
-  // 3.6:1 on the pink page. This clears 4.5:1 on every light backdrop.
+  surface: "rgba(255,255,255,0.6)",
+  surfaceStrong: "rgba(255,255,255,0.92)",
+  card: "#FFFFFF",
+  onButton: "#FFFFFF",
+  // A shade below the brand red, which was picked to sit on white and misses
+  // 4.5:1 on the tinted pages.
   danger: "#9C2A1E",
   dark: false,
 };
@@ -32,16 +34,8 @@ const light = {
 const dark = {
   surface: "rgba(255,255,255,0.08)",
   surfaceStrong: "rgba(255,255,255,0.14)",
-  // The brand red inverted rather than reused. On Dusk it lands at 1.8:1
-  // against the backdrop and reads as a smudge rather than a warning — the one
-  // colour on screen whose whole job is to be noticed.
-  //
-  // 4.5:1 is not reachable here and chasing it is the wrong instinct: against a
-  // plum backdrop the only reds that clear it are pale enough to collide with
-  // `sub`, and iOS's own destructive red does not clear it either. This clears
-  // 4.8:1 where destructive *actions* sit (the backdrop) and 3.2:1 at its worst
-  // — a translucent card over the lightest end of the gradient, where the only
-  // thing painted in it is a line of error text.
+  // The brand red inverted rather than reused: on Dusk it lands at 1.8:1 and
+  // reads as a smudge rather than a warning.
   danger: "#FF9E99",
   dark: true,
 };
@@ -50,66 +44,88 @@ export const THEMES = [
   {
     slug: "dawn",
     name: "Dawn",
-    gradient: ["#FDEEEC", "#F7CAC5"],
+    gradient: ["#FFE9E4", "#FFE9E4"],
     ink: "#38223A",
-    sub: "#7A5A70",
+    sub: "#74536A",
+    bubble: "#FF6F61",
+    onBubble: "#38223A",
+    bubbleAlt: "#DDB9D3",
+    button: "#38223A",
     accent: "#FF6F61",
-    accentSoft: "#FF8F84",
-    border: "#C49EBB",
+    border: "#D9A9A6",
     ...light,
   },
   {
     slug: "blush",
     name: "Blush",
-    gradient: ["#FFF1E8", "#F6C9C0"],
+    gradient: ["#FFF1E6", "#FFF1E6"],
     ink: "#3A2430",
-    sub: "#8A5F63",
-    accent: "#E8735E",
-    accentSoft: "#F0937F",
-    border: "#D8A79C",
+    sub: "#7E545A",
+    bubble: "#F2A07F",
+    onBubble: "#3A2430",
+    bubbleAlt: "#F3C6C9",
+    button: "#3A2430",
+    accent: "#F2A07F",
+    border: "#DDB6A2",
     ...light,
   },
   {
     slug: "sage",
     name: "Sage",
-    gradient: ["#F0F4EC", "#CBDAC6"],
+    gradient: ["#EAF1E5", "#EAF1E5"],
     ink: "#26332A",
-    sub: "#5B6E5E",
-    accent: "#5E8C6A",
-    accentSoft: "#7FA98A",
+    sub: "#526455",
+    bubble: "#8FBC97",
+    onBubble: "#26332A",
+    bubbleAlt: "#D3DDA0",
+    button: "#26332A",
+    accent: "#8FBC97",
     border: "#A8BFA6",
     ...light,
   },
   {
     slug: "sky",
     name: "Sky",
-    gradient: ["#EEF4FA", "#C7DCEC"],
+    gradient: ["#E6F0F8", "#E6F0F8"],
     ink: "#1F2E3D",
-    sub: "#546C82",
-    accent: "#4A7FA8",
-    accentSoft: "#6D9CC0",
+    sub: "#4C6379",
+    bubble: "#86B7DE",
+    onBubble: "#1F2E3D",
+    bubbleAlt: "#C6C9EE",
+    button: "#1F2E3D",
+    accent: "#86B7DE",
     border: "#A3BDD2",
     ...light,
   },
   {
     slug: "dusk",
     name: "Dusk",
-    gradient: ["#5B3A56", "#2E1F33"],
+    gradient: ["#2E1F33", "#2E1F33"],
     ink: "#F6E9EE",
     sub: "#C9AEBE",
+    bubble: "#6A4366",
+    onBubble: "#FFF1EE",
+    bubbleAlt: "#7E4658",
+    card: "#46304B",
+    button: "#FF8F84",
+    onButton: "#2E1F33",
     accent: "#FF8F84",
-    accentSoft: "#FFAAA0",
     border: "#7C5E77",
     ...dark,
   },
   {
     slug: "midnight",
     name: "Midnight",
-    gradient: ["#243347", "#131A26"],
+    gradient: ["#131A26", "#131A26"],
     ink: "#EAF0F7",
     sub: "#A9BACB",
+    bubble: "#2F4D70",
+    onBubble: "#EAF0F7",
+    bubbleAlt: "#46446F",
+    card: "#202C3D",
+    button: "#7FB2D9",
+    onButton: "#131A26",
     accent: "#7FB2D9",
-    accentSoft: "#9FC7E5",
     border: "#3E5570",
     ...dark,
   },
