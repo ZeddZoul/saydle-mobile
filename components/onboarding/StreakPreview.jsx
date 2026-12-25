@@ -5,7 +5,7 @@ import DisplayText from "../DisplayText.jsx";
 import FadeInView from "../FadeInView.jsx";
 import Sparkles from "../Sparkles.jsx";
 import { addDays, todayLocal, weekdayShort } from "../../lib/dates.js";
-import { colors, radius, shadow, spacing } from "../../theme/tokens.js";
+import { colors, radius, spacing } from "../../theme/tokens.js";
 import { useT } from "../../lib/i18n.js";
 
 /** Monday-anchored week containing `today`, with today marked as earned. */
@@ -98,14 +98,13 @@ const styles = StyleSheet.create({
   numeral: {
     fontSize: 108,
     lineHeight: 124,
-    color: colors.coral,
+    color: colors.ink,
   },
   card: {
-    backgroundColor: "rgba(255,255,255,0.35)",
-    borderRadius: radius.lg,
+    backgroundColor: "rgba(255,255,255,0.6)",
+    borderRadius: radius.xl,
     paddingVertical: spacing.lg,
     paddingHorizontal: spacing.lg,
-    ...shadow.soft,
   },
   week: {
     flexDirection: "row",
@@ -122,7 +121,7 @@ const styles = StyleSheet.create({
   },
   weekdayToday: {
     fontWeight: "700",
-    color: colors.coral,
+    color: colors.ink,
   },
   dot: {
     width: 26,
@@ -134,8 +133,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   dotSeen: {
-    backgroundColor: colors.coral,
-    borderColor: colors.coral,
+    backgroundColor: colors.ink,
+    borderColor: colors.ink,
   },
   caption: {
     marginTop: spacing.lg,

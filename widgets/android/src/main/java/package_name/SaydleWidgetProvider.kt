@@ -11,12 +11,8 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.LinearGradient
 import android.graphics.Paint
-import android.graphics.Path
-import android.graphics.RadialGradient
 import android.graphics.RectF
-import android.graphics.Shader
 import android.graphics.Typeface
 import android.os.Bundle
 import android.text.Layout
@@ -40,7 +36,7 @@ import java.util.Locale
  *
  * ## Why the card is a bitmap
  *
- * The whole card — gradient, glow, wordmark, quote and affirmation — is drawn
+ * The whole card — bubble, line and wordmark — is drawn
  * into a single bitmap and handed over as an ImageView. That is not the obvious
  * way to build a widget, and it is worth knowing why the obvious ways were
  * abandoned:
@@ -93,8 +89,7 @@ class SaydleWidgetProvider : AppWidgetProvider() {
             ink = safeColor(theme?.optString("ink")) ?: DEFAULT_INK,
             accent = safeColor(theme?.optString("accent")) ?: DEFAULT_ACCENT,
             start = safeColor(theme?.optString("gradientStart")) ?: DEFAULT_START,
-            end = safeColor(theme?.optString("gradientEnd")) ?: DEFAULT_END,
-            dark = theme?.optBoolean("dark") ?: false
+            end = safeColor(theme?.optString("gradientEnd")) ?: DEFAULT_END
         )
 
         // The flat fill is the floor, not the goal: it is what shows behind a
@@ -113,7 +108,6 @@ class SaydleWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(R.id.saydle_widget_text, text)
             views.setTextColor(R.id.saydle_widget_text, palette.ink)
             views.setTextColor(R.id.saydle_widget_wordmark, palette.accent)
-            views.setInt(R.id.saydle_widget_dot, "setColorFilter", palette.accent)
         }
 
         manager.updateAppWidget(id, views)
@@ -123,8 +117,7 @@ class SaydleWidgetProvider : AppWidgetProvider() {
         val ink: Int,
         val accent: Int,
         val start: Int,
-        val end: Int,
-        val dark: Boolean
+        val end: Int
     )
 
     // --- the card ------------------------------------------------------------
@@ -162,31 +155,15 @@ class SaydleWidgetProvider : AppWidgetProvider() {
         }
     }
 
-    /** Gradient plus the two-blob glow the app and the share card also use. */
+    /** The bubble's own colour, edge to edge, in the card's rounded shape. */
     private fun field(context: Context, canvas: Canvas, w: Int, h: Int, palette: Palette) {
         val radius = dp(context, 24f)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = palette.start }
 
-        // Everything is drawn inside the card's own rounded shape; without the
-        // clip the glow spills into the launcher's square corners.
-        canvas.clipPath(Path().apply {
-            addRoundRect(RectF(0f, 0f, w.toFloat(), h.toFloat()), radius, radius, Path.Direction.CW)
-        })
-
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-
-        paint.shader = LinearGradient(
-            0f, 0f, w.toFloat(), h.toFloat(), palette.start, palette.end, Shader.TileMode.CLAMP
-        )
-        canvas.drawRect(0f, 0f, w.toFloat(), h.toFloat(), paint)
-
-        // Upper trailing: the main source, warm and wide.
-        glow(canvas, paint, w * 0.88f, -w * 0.06f, w * 0.70f, palette.start, if (palette.dark) 0.30f else 0.55f)
-        // Lower leading: a quieter counterweight, so the field has depth rather
-        // than falling off to flat gradient in the corner.
-        glow(canvas, paint, w * 0.10f, h - w * 0.06f, w * 0.58f, palette.accent, if (palette.dark) 0.18f else 0.38f)
+        canvas.drawRoundRect(RectF(0f, 0f, w.toFloat(), h.toFloat()), radius, radius, paint)
     }
 
-    /** The wordmark, the quote and the line — all in Fraunces. */
+    /** The line, as large as it fits, and the wordmark under it — all in Fraunces. */
     private fun type(
         context: Context,
         canvas: Canvas,
@@ -195,102 +172,57 @@ class SaydleWidgetProvider : AppWidgetProvider() {
         text: String,
         palette: Palette
     ) {
-        val bold = font(context, R.font.fraunces_bold)
-        val semi = font(context, R.font.fraunces_semibold)
-
         val pad = dp(context, 16f)
-        val body = bodySize(context, w)
+        val markSize = dp(context, 14f)
 
-        // --- wordmark: dot, then SAYDLE letterspaced, as everywhere else ------
-        val markSize = body * 0.58f
         val mark = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = bold
+            typeface = font(context, R.font.fraunces_bold)
             textSize = markSize
             color = palette.accent
-            letterSpacing = 0.22f
         }
+        canvas.drawText("Saydle", pad, h - pad, mark)
 
-        val dotR = dp(context, 2.5f)
-        val markY = pad + markSize
-        canvas.drawCircle(
-            pad + dotR,
-            markY - markSize * 0.32f,
-            dotR,
-            Paint(Paint.ANTI_ALIAS_FLAG).apply { color = palette.accent }
-        )
-        canvas.drawText("SAYDLE", pad + dotR * 2 + dp(context, 5f), markY, mark)
-
-        // --- the line, wrapped -----------------------------------------------
         val width = (w - pad * 2).toInt()
+        val room = h - pad * 2 - markSize - dp(context, 8f)
+        val smallest = dp(context, 12f)
+
         val line = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = semi
-            textSize = body
+            typeface = font(context, R.font.fraunces_semibold)
+            textSize = bodySize(context, w)
             color = palette.ink
         }
 
-        val layout = StaticLayout.Builder
-            .obtain(text, 0, text.length, line, width)
+        // Stepped down until it fits: a short line should fill the bubble, and a
+        // long one should not lose its ending.
+        var layout = wrap(text, line, width)
+        while (layout.height > room && line.textSize > smallest) {
+            line.textSize = line.textSize * 0.92f
+            layout = wrap(text, line, width)
+        }
+
+        canvas.save()
+        canvas.translate(pad, pad)
+        layout.draw(canvas)
+        canvas.restore()
+    }
+
+    private fun wrap(text: String, paint: TextPaint, width: Int): StaticLayout =
+        StaticLayout.Builder
+            .obtain(text, 0, text.length, paint, width)
             .setAlignment(Layout.Alignment.ALIGN_NORMAL)
-            .setLineSpacing(body * 0.28f, 1f)
+            .setLineSpacing(0f, 1.05f)
             .setIncludePad(false)
             .setMaxLines(MAX_LINES)
             .setEllipsize(android.text.TextUtils.TruncateAt.END)
             .build()
 
-        // The quote is texture rather than punctuation: the accent at low alpha,
-        // set immediately above the first line and sized against it.
-        val quoteSize = body * 2.2f
-        val quote = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = bold
-            textSize = quoteSize
-            color = withAlpha(palette.accent, if (palette.dark) 0x47 else 0x57)
-        }
-
-        // Fraunces sets the quote high in its em box, so the mark's own metrics
-        // leave a hole beneath it. Anchoring on the glyph's descent rather than
-        // its baseline is what keeps it tight to the text without touching it.
-        val quoteDrop = quoteSize * 0.34f
-
-        // The block is optically centred in the space under the wordmark: a 2x2
-        // cell is far taller relative to its width than any iOS family, and
-        // top-aligning as iOS does leaves it looking half-empty.
-        val top = markY + dp(context, 10f)
-        val block = quoteDrop + layout.height
-        val start = (top + (h - pad - top - block) / 2f).coerceAtLeast(top)
-
-        canvas.drawText("“", pad, start + quoteSize * 0.72f, quote)
-
-        canvas.save()
-        canvas.translate(pad, start + quoteDrop)
-        layout.draw(canvas)
-        canvas.restore()
-    }
-
-    private fun glow(
-        canvas: Canvas,
-        paint: Paint,
-        cx: Float,
-        cy: Float,
-        radius: Float,
-        color: Int,
-        alpha: Float
-    ) {
-        paint.shader = RadialGradient(
-            cx, cy, radius,
-            withAlpha(color, (alpha * 255).toInt()),
-            withAlpha(color, 0),
-            Shader.TileMode.CLAMP
-        )
-        canvas.drawCircle(cx, cy, radius, paint)
-    }
-
     /** The line scales with the cell, so a resized widget is not a shrunken one. */
     private fun bodySize(context: Context, widthPx: Int): Float {
         val widthDp = widthPx / context.resources.displayMetrics.density
         val sp = when {
-            widthDp < 180f -> 15f
-            widthDp < 260f -> 17f
-            else -> 21f
+            widthDp < 180f -> 20f
+            widthDp < 260f -> 24f
+            else -> 28f
         }
         return TypedValue.applyDimension(
             TypedValue.COMPLEX_UNIT_SP, sp, context.resources.displayMetrics
@@ -311,9 +243,6 @@ class SaydleWidgetProvider : AppWidgetProvider() {
         if (dp <= 0) return DEFAULT_SIDE
         return dp(context, dp.toFloat()).toInt().coerceIn(MIN_SIDE, MAX_SIDE)
     }
-
-    private fun withAlpha(color: Int, alpha: Int): Int =
-        (color and 0x00FFFFFF) or ((alpha and 0xFF) shl 24)
 
     // --- data ----------------------------------------------------------------
 
@@ -362,12 +291,12 @@ class SaydleWidgetProvider : AppWidgetProvider() {
 
     companion object {
         private const val PLACEHOLDER = "I am allowed to start small."
-        private const val MAX_LINES = 6
+        private const val MAX_LINES = 8
 
         private val DEFAULT_INK = Color.parseColor("#38223A")
-        private val DEFAULT_ACCENT = Color.parseColor("#FF6F61")
-        private val DEFAULT_START = Color.parseColor("#FDEEEC")
-        private val DEFAULT_END = Color.parseColor("#F7CAC5")
+        private val DEFAULT_ACCENT = Color.parseColor("#38223A")
+        private val DEFAULT_START = Color.parseColor("#FF6F61")
+        private val DEFAULT_END = Color.parseColor("#FF6F61")
 
         // The launcher can report 0 before the first resize; these keep the card
         // sane rather than letting it collapse or blow past the Binder cap.

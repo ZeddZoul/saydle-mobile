@@ -25,7 +25,7 @@ import ThemePicker from "../ThemePicker.jsx";
 import { DEFAULT_THEME } from "../../theme/themes.js";
 import { requestPermission } from "../../lib/notifications.js";
 import { validateEmail, PASSWORD_MIN } from "../../lib/validation.js";
-import { colors, radius, shadow, spacing, type } from "../../theme/tokens.js";
+import { colors, radius, spacing, type } from "../../theme/tokens.js";
 import { useT } from "../../lib/i18n.js";
 
 // Auto-advance is quick but not instant, so a mis-tap can be corrected and the
@@ -143,7 +143,7 @@ const OnboardingStep = ({ question, value, onChange, onNext, onBack, onSkip, isF
               accessibilityLabel={t("common.back")}
               style={styles.headerButton}
             >
-              <Ionicons name="chevron-back" size={26} color={colors.mauveDeep} />
+              <Ionicons name="chevron-back" size={26} color={colors.ink} />
             </Pressable>
           )}
 
@@ -222,7 +222,7 @@ const OnboardingStep = ({ question, value, onChange, onNext, onBack, onSkip, isF
                         { height: textareaHeight },
                       ]}
                       placeholder={tf(`${qk}.placeholder`, question.placeholder)}
-                      placeholderTextColor={colors.inkFaint}
+                      placeholderTextColor={colors.mauveDeep}
                       selectionColor={colors.coral}
                       cursorColor={colors.coral}
                       value={textValue}
@@ -281,7 +281,7 @@ const OnboardingStep = ({ question, value, onChange, onNext, onBack, onSkip, isF
                   <TextInput
                     style={[styles.input, focused && styles.inputFocused]}
                     placeholder={tf(`${qk}.placeholder`, question.placeholder)}
-                    placeholderTextColor={colors.inkFaint}
+                    placeholderTextColor={colors.mauveDeep}
                     selectionColor={colors.coral}
                     cursorColor={colors.coral}
                     value={textValue}
@@ -376,8 +376,7 @@ const styles = StyleSheet.create({
   body: {
     marginTop: spacing.md,
   },
-  // Semi-transparent field — a soft, low-opacity panel with no hard border that
-  // sits inside the gradient. Brightens slightly on focus. No stark box.
+  // The same field as FormField: a flat white shape whose edge shows on focus.
   input: {
     fontSize: 20,
     color: colors.ink,
@@ -385,11 +384,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
     borderRadius: radius.xl,
-    backgroundColor: "rgba(255,255,255,0.2)",
-    ...shadow.soft,
+    borderWidth: 1.5,
+    borderColor: "transparent",
+    backgroundColor: colors.white,
   },
   inputFocused: {
-    backgroundColor: "rgba(255,255,255,0.42)",
+    borderColor: colors.ink,
   },
   textarea: {
     fontSize: 19,
@@ -398,12 +398,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
     borderRadius: radius.xl,
-    backgroundColor: "rgba(255,255,255,0.2)",
+    borderWidth: 1.5,
+    borderColor: "transparent",
+    backgroundColor: colors.white,
     textAlignVertical: "top",
-    ...shadow.soft,
   },
   textareaFocused: {
-    backgroundColor: "rgba(255,255,255,0.42)",
+    borderColor: colors.ink,
   },
   counter: {
     alignSelf: "flex-end",
@@ -412,7 +413,7 @@ const styles = StyleSheet.create({
     color: colors.inkFaint,
   },
   counterNearLimit: {
-    color: colors.coral,
+    color: colors.ink,
   },
   footer: {
     paddingHorizontal: spacing.xl,

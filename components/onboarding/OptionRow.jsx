@@ -6,7 +6,7 @@ import { useAppTheme } from "../../contexts/ThemeContext.jsx";
 
 /**
  * One selectable answer row — a rounded pill whose whole colour system shifts to
- * coral when chosen (border, label, and the check), so selection reads clearly
+ * the button colour when chosen (border and check), so selection reads clearly
  * without leaning on per-option icons. Used for single- and multi-select.
  */
 const OptionRow = ({ label, selected, multi = false, onPress, disabled = false }) => {
@@ -24,14 +24,14 @@ const OptionRow = ({ label, selected, multi = false, onPress, disabled = false }
       style={[
         styles.row,
         { borderColor: theme.border, backgroundColor: theme.surface },
-        selected && { borderColor: theme.accent, backgroundColor: theme.surfaceStrong },
+        selected && { borderColor: theme.button, backgroundColor: theme.surfaceStrong },
       ]}
     >
       <Text
         style={[
           styles.label,
           { color: theme.ink },
-          selected && [styles.labelSelected, { color: theme.accent }],
+          selected && [styles.labelSelected, { color: theme.ink }],
         ]}
       >
         {label}
@@ -40,10 +40,10 @@ const OptionRow = ({ label, selected, multi = false, onPress, disabled = false }
         style={[
           styles.indicator,
           { borderColor: theme.border },
-          selected && { backgroundColor: theme.accent, borderColor: theme.accent },
+          selected && { backgroundColor: theme.button, borderColor: theme.button },
         ]}
       >
-        {selected ? <Ionicons name="checkmark" size={15} color={colors.white} /> : null}
+        {selected ? <Ionicons name="checkmark" size={15} color={theme.onButton} /> : null}
       </View>
     </Pressable>
   );
@@ -76,7 +76,7 @@ const styles = StyleSheet.create({
     paddingRight: spacing.md,
   },
   labelSelected: {
-    color: colors.coral,
+    color: colors.ink,
     fontWeight: "600",
   },
   indicator: {

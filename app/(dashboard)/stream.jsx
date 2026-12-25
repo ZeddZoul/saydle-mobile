@@ -13,7 +13,7 @@ import * as Haptics from "expo-haptics";
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import GradientBackground from "../../components/GradientBackground.jsx";
-import DisplayText from "../../components/DisplayText.jsx";
+import AffirmationBubble from "../../components/AffirmationBubble.jsx";
 import ReportButton from "../../components/ReportButton.jsx";
 import ShareSheet from "../../components/ShareSheet.jsx";
 import { useAppTheme } from "../../contexts/ThemeContext.jsx";
@@ -21,7 +21,7 @@ import { useFavorites } from "../../hooks/useFavorites.js";
 import { useStream } from "../../hooks/useStream.js";
 import { useT } from "../../lib/i18n.js";
 import { formatFriendlyDate } from "../../lib/dates.js";
-import { spacing, type } from "../../theme/tokens.js";
+import { spacing } from "../../theme/tokens.js";
 
 /**
  * The immersive full-screen feed: one affirmation per screen, swiped vertically.
@@ -35,38 +35,38 @@ import { spacing, type } from "../../theme/tokens.js";
  */
 const StreamPage = ({ entry, isToday, height, onFavorite, onShare, favorited, theme, t }) => (
   <View style={[styles.page, { height }]} testID="stream-page">
-    <Text style={[styles.date, { color: theme.sub }]}>
-      {isToday ? t("stream.today") : formatFriendlyDate(entry.date)}
-    </Text>
-
-    <DisplayText style={[styles.affirmation, { color: theme.ink }]} accessibilityRole="text">
-      {entry.affirmation.text}
-    </DisplayText>
-
-    <View style={styles.actions}>
-      <Pressable
-        onPress={() => onShare(entry)}
-        accessibilityRole="button"
-        accessibilityLabel={t("today.share")}
-        hitSlop={10}
-        style={styles.action}
-      >
-        <Ionicons name="share-outline" size={24} color={theme.sub} />
-      </Pressable>
-
+    <AffirmationBubble
+      text={entry.affirmation.text}
+      header={
+        <Text style={[styles.date, { color: theme.onBubble }]}>
+          {isToday ? t("stream.today") : formatFriendlyDate(entry.date)}
+        </Text>
+      }
+      leading={<ReportButton affirmation={entry.affirmation} color={theme.onBubble} />}
+    >
       <Pressable
         onPress={() => onFavorite(entry.affirmation)}
         accessibilityRole="button"
         accessibilityLabel={t(favorited ? "today.unsave" : "today.save")}
         accessibilityState={{ selected: favorited }}
-        hitSlop={10}
-        style={styles.action}
+        hitSlop={12}
       >
-        <Ionicons name={favorited ? "heart" : "heart-outline"} size={30} color={theme.accent} />
+        <Ionicons
+          name={favorited ? "heart" : "heart-outline"}
+          size={27}
+          color={theme.onBubble}
+        />
       </Pressable>
 
-      <ReportButton affirmation={entry.affirmation} color={theme.sub} style={styles.action} />
-    </View>
+      <Pressable
+        onPress={() => onShare(entry)}
+        accessibilityRole="button"
+        accessibilityLabel={t("today.share")}
+        hitSlop={12}
+      >
+        <Ionicons name="share-outline" size={25} color={theme.onBubble} />
+      </Pressable>
+    </AffirmationBubble>
   </View>
 );
 
@@ -176,25 +176,15 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   page: {
-    alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: spacing.xl,
+    paddingTop: 112,
+    paddingBottom: 96,
+    paddingHorizontal: spacing.lg,
   },
   date: {
-    fontSize: 13,
-    marginBottom: spacing.xl,
-  },
-  affirmation: {
-    ...type.affirmation,
-  },
-  actions: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.xl,
-    marginTop: spacing.xxl,
-  },
-  action: {
-    padding: spacing.sm,
+    fontSize: 14,
+    fontWeight: "600",
+    marginBottom: spacing.md,
   },
   footer: {
     alignItems: "center",

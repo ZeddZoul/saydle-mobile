@@ -225,7 +225,7 @@ const styles = StyleSheet.create({
     ...type.subtitle,
   },
   footerLink: {
-    color: colors.coral,
+    color: colors.ink,
     fontWeight: "700",
     fontSize: 15,
   },

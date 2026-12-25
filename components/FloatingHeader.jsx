@@ -1,11 +1,11 @@
 import { StyleSheet, Pressable, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, initialWindowMetrics } from "react-native-safe-area-context";
 import DisplayText from "./DisplayText.jsx";
 import { useAppTheme } from "../contexts/ThemeContext.jsx";
 import { useT } from "../lib/i18n.js";
-import { radius, spacing, type } from "../theme/tokens.js";
+import { spacing, type } from "../theme/tokens.js";
 
 /**
  * A title and a way back, for the screens that are not Today.
@@ -14,8 +14,8 @@ import { radius, spacing, type } from "../theme/tokens.js";
  * reached from the floating controls would otherwise be a dead end with no
  * label — which is a worse failure than the header bar ever was.
  *
- * Same language as FloatingChrome: a translucent pill over the backdrop rather
- * than a bar carved out of it.
+ * Same language as FloatingChrome: a bare icon on the page rather than a bar
+ * carved out of it.
  */
 /**
  * How much room the header needs above scrolling content.
@@ -24,8 +24,13 @@ import { radius, spacing, type } from "../theme/tokens.js";
  * every screen under it has to reserve the same space, and four copies of a
  * magic number drift apart the first time the button size changes. It is the
  * status-bar inset plus the button and its padding.
+ *
+ * Measured rather than assumed. A flat 116 was right for a notch, and left
+ * content touching the header on phones with a Dynamic Island, whose inset is
+ * around 60. A constant is enough because the app only runs in portrait.
  */
-export const FLOATING_HEADER_INSET = 116;
+export const STATUS_BAR_INSET = initialWindowMetrics?.insets?.top ?? 0;
+export const FLOATING_HEADER_INSET = Math.max(116, STATUS_BAR_INSET + 76);
 
 const BUTTON = 44;
 
@@ -52,16 +57,9 @@ const FloatingHeader = ({ title, onBack, trailing = null }) => {
           accessibilityLabel={t("common.back")}
           hitSlop={12}
           testID="floating-back"
-          style={({ pressed }) => [
-            styles.button,
-            {
-              backgroundColor: theme.dark ? "rgba(255,255,255,0.14)" : "rgba(255,255,255,0.55)",
-              borderColor: theme.border,
-            },
-            pressed && styles.pressed,
-          ]}
+          style={({ pressed }) => [styles.button, pressed && styles.pressed]}
         >
-          <Ionicons name="chevron-back" size={20} color={theme.ink} />
+          <Ionicons name="chevron-back" size={26} color={theme.ink} />
         </Pressable>
 
         {title ? (
@@ -71,10 +69,7 @@ const FloatingHeader = ({ title, onBack, trailing = null }) => {
         ) : null}
 
         {/* The right side either carries a real control or reserves the back
-            button's width, so the title stays optically centred either way.
-            The empty spacer is deliberately NOT styles.button: that carries a
-            border, and with no borderColor set it renders as a black ring — a
-            control that looks tappable and does nothing. */}
+            button's width, so the title stays optically centred either way. */}
         {trailing ?? <View style={styles.spacer} pointerEvents="none" />}
       </View>
     </SafeAreaView>
@@ -101,12 +96,10 @@ const styles = StyleSheet.create({
   button: {
     width: BUTTON,
     height: BUTTON,
-    borderRadius: radius.pill,
-    borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
   },
   spacer: { width: BUTTON, height: BUTTON },
-  title: { ...type.sectionTitle, fontSize: 18 },
+  title: { ...type.sectionTitle, fontSize: 20 },
   pressed: { opacity: 0.7 },
 });

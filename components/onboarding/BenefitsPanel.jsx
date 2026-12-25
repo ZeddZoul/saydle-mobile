@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import FadeInView from "../FadeInView.jsx";
 import Sparkles from "../Sparkles.jsx";
-import { colors, radius, shadow, spacing } from "../../theme/tokens.js";
+import { colors, radius, spacing } from "../../theme/tokens.js";
 
 /**
  * What a daily practice actually does for you.
@@ -58,10 +58,9 @@ const styles = StyleSheet.create({
     width: 108,
     height: 108,
     borderRadius: radius.pill,
-    backgroundColor: "rgba(255,255,255,0.45)",
+    backgroundColor: "rgba(255,255,255,0.6)",
     alignItems: "center",
     justifyContent: "center",
-    ...shadow.soft,
   },
   list: {
     gap: spacing.lg,
@@ -75,7 +74,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: radius.pill,
-    backgroundColor: "rgba(255,255,255,0.5)",
+    backgroundColor: "rgba(255,255,255,0.6)",
     alignItems: "center",
     justifyContent: "center",
   },

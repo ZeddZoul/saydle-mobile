@@ -2,20 +2,17 @@ import { useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme } from "../contexts/ThemeContext.jsx";
-import { colors, radius, spacing, type } from "../theme/tokens.js";
+import { radius, spacing, type } from "../theme/tokens.js";
 
 /**
  * Label + input + inline error, with an optional leading icon and a focus state
- * (the border warms to coral). A password field grows a show/hide toggle.
+ * (the border takes the button colour). A password field grows a show/hide toggle.
  *
  * `error` takes the message the API returned for this field, so server-side
  * validation surfaces in the same place as anything checked locally.
  *
- * The field itself is white in every theme — it is a sheet of paper laid on the
- * page, and the ink and placeholder inside it are read against that. The label
- * and the error are not: they sit on whatever backdrop the host screen is
- * painted in, which on Dusk is a dark plum that swallowed both. Those two take
- * their colour from the theme; everything inside the white box does not.
+ * Painted from the theme throughout. It used to be white everywhere, which on
+ * Dusk and Midnight put two glaring boxes on a dark page.
  */
 const FormField = ({ label, error, icon, secureTextEntry, style, ...inputProps }) => {
   const { theme } = useAppTheme();
@@ -26,19 +23,26 @@ const FormField = ({ label, error, icon, secureTextEntry, style, ...inputProps }
     <View style={styles.group}>
       <Text style={[styles.label, { color: theme.sub }]}>{label}</Text>
 
-      <View style={[styles.field, focused && styles.fieldFocused, error && styles.fieldError]}>
+      <View
+        style={[
+          styles.field,
+          { backgroundColor: theme.card },
+          focused && { borderColor: theme.button },
+          error && { borderColor: theme.danger },
+        ]}
+      >
         {icon ? (
           <Ionicons
             name={icon}
             size={18}
-            color={focused ? colors.coral : colors.inkFaint}
+            color={focused ? theme.ink : theme.sub}
             style={styles.icon}
           />
         ) : null}
 
         <TextInput
-          style={[styles.input, style]}
-          placeholderTextColor={colors.inkFaint}
+          style={[styles.input, { color: theme.ink }, style]}
+          placeholderTextColor={theme.sub}
           accessibilityLabel={label}
           accessibilityInvalid={Boolean(error)}
           secureTextEntry={hidden}
@@ -57,7 +61,7 @@ const FormField = ({ label, error, icon, secureTextEntry, style, ...inputProps }
             <Ionicons
               name={hidden ? "eye-outline" : "eye-off-outline"}
               size={18}
-              color={colors.inkFaint}
+              color={theme.sub}
             />
           </Pressable>
         ) : null}
@@ -88,21 +92,8 @@ const styles = StyleSheet.create({
     minHeight: 52,
     borderWidth: 1.5,
     borderColor: "transparent",
-    borderRadius: radius.md,
-    backgroundColor: colors.white,
-    paddingHorizontal: spacing.md,
-    // A resting shadow so fields sit above the gradient rather than on it.
-    shadowColor: "#7A2E28",
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 3 },
-    elevation: 1,
-  },
-  fieldFocused: {
-    borderColor: colors.coral,
-  },
-  fieldError: {
-    borderColor: colors.danger,
+    borderRadius: radius.xl,
+    paddingHorizontal: spacing.lg,
   },
   icon: {
     marginRight: spacing.sm,
@@ -110,7 +101,6 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     fontSize: 16,
-    color: colors.ink,
     paddingVertical: spacing.md,
   },
   error: {

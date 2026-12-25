@@ -9,7 +9,7 @@ import en from "../../locales/en.json";
  */
 describe("the landing copy", () => {
   it("makes a claim about the product, not invented praise for it", () => {
-    expect(en.landing.proof).toMatch(/affirmation/i);
+    expect(en.landing.tagline).toMatch(/affirmation/i);
     expect(en.landing.rating).toBeUndefined();
     expect(en.landing.testimonials).toBeUndefined();
   });

@@ -10,7 +10,8 @@ import {
 import { Animated, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { colors, radius, shadow, spacing } from "../theme/tokens.js";
+import { useAppTheme } from "./ThemeContext.jsx";
+import { radius, spacing } from "../theme/tokens.js";
 
 /**
  * A lightweight, dependency-free toast. Built on the design tokens and the
@@ -24,13 +25,14 @@ const ToastContext = createContext(null);
 const DURATION = 2600;
 
 const VARIANTS = {
-  success: { icon: "checkmark-circle", color: "#2E9E6B" },
-  error: { icon: "alert-circle", color: colors.danger },
-  info: { icon: "information-circle", color: colors.mauveDeep },
+  success: { icon: "checkmark-circle" },
+  error: { icon: "alert-circle" },
+  info: { icon: "information-circle" },
 };
 
 export function ToastProvider({ children }) {
   const insets = useSafeAreaInsets();
+  const { theme } = useAppTheme();
   const [toast, setToast] = useState(null);
   const anim = useRef(new Animated.Value(0)).current;
   const timer = useRef(null);
@@ -87,6 +89,8 @@ export function ToastProvider({ children }) {
             style={[
               styles.toast,
               {
+                // The page inverted, so it stands out on every theme.
+                backgroundColor: theme.ink,
                 top: insets.top + spacing.sm,
                 opacity: anim,
                 transform: [
@@ -97,8 +101,11 @@ export function ToastProvider({ children }) {
               },
             ]}
           >
-            <Ionicons name={variant.icon} size={20} color={variant.color} />
-            <Text style={styles.message} accessibilityRole="alert">
+            <Ionicons name={variant.icon} size={20} color={theme.gradient[0]} />
+            <Text
+              style={[styles.message, { color: theme.gradient[0] }]}
+              accessibilityRole="alert"
+            >
               {toast.message}
             </Text>
           </Animated.View>
@@ -125,15 +132,12 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.sm,
-    backgroundColor: colors.white,
-    borderRadius: radius.md,
+    borderRadius: radius.xl,
     paddingVertical: spacing.md,
     paddingHorizontal: spacing.lg,
-    ...shadow.card,
   },
   message: {
     flex: 1,
     fontSize: 15,
-    color: colors.ink,
   },
 });

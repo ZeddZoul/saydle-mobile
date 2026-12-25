@@ -1,5 +1,7 @@
 import { StyleSheet, Text, View } from "react-native";
+import { useAppTheme } from "../contexts/ThemeContext.jsx";
 import { useT } from "../lib/i18n.js";
+import { radius, spacing } from "../theme/tokens.js";
 
 /**
  * Shown when the last sync failed but cached content is still on screen.
@@ -9,11 +11,15 @@ import { useT } from "../lib/i18n.js";
  */
 const OfflineBanner = ({ visible }) => {
   const { t } = useT();
+  const { theme } = useAppTheme();
   if (!visible) return null;
 
   return (
-    <View style={styles.banner} accessibilityRole="alert">
-      <Text style={styles.text}>{t("offline.banner")}</Text>
+    <View
+      style={[styles.banner, { backgroundColor: theme.bubbleAlt }]}
+      accessibilityRole="alert"
+    >
+      <Text style={[styles.text, { color: theme.ink }]}>{t("offline.banner")}</Text>
     </View>
   );
 };
@@ -22,15 +28,13 @@ export default OfflineBanner;
 
 const styles = StyleSheet.create({
   banner: {
-    backgroundColor: "#C49EBB",
-    paddingVertical: 8,
-    paddingHorizontal: 16,
-    width: "100%",
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.pill,
     alignItems: "center",
   },
   text: {
-    color: "#FFFFFF",
     fontSize: 13,
-    fontWeight: "500",
+    fontWeight: "600",
   },
 });

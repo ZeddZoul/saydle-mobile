@@ -1,6 +1,7 @@
 import { render, fireEvent } from "@testing-library/react-native";
 import ThemePicker from "../../components/ThemePicker.jsx";
 import { THEMES, THEME_SLUGS, getTheme, DEFAULT_THEME } from "../../theme/themes.js";
+import { colors } from "../../theme/tokens.js";
 import { THEME_SLUGS as SERVER_SLUGS } from "../../server/src/config/themes.js";
 
 describe("the theme registry", () => {
@@ -91,6 +92,30 @@ describe("the theme registry", () => {
         for (const stop of theme.gradient) {
           expect(contrast(theme.danger, over(alpha, stop))).toBeGreaterThanOrEqual(3);
         }
+      }
+    });
+
+    it("keeps every other pairing readable too", () => {
+      // The bubble is a strong colour with the whole product written on it.
+      for (const theme of THEMES) {
+        const pairs = [
+          [theme.ink, theme.gradient[0]],
+          [theme.sub, theme.gradient[0]],
+          [theme.onBubble, theme.bubble],
+          [theme.onBubble, theme.bubbleAlt],
+          [theme.onBubble, theme.card],
+          [theme.ink, theme.card],
+          [theme.onButton, theme.button],
+        ];
+        for (const [text, behind] of pairs) {
+          expect([theme.slug, text, behind, contrast(text, behind) >= 4.5]).toEqual([
+            theme.slug,
+            text,
+            behind,
+            true,
+          ]);
+        }
+        expect(contrast(colors.onAccent, theme.accent)).toBeGreaterThanOrEqual(4.5);
       }
     });
 
