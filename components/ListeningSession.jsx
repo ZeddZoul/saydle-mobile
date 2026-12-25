@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Animated, Easing, Pressable, StyleSheet, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import { STATUS_BAR_INSET } from "./FloatingHeader.jsx";
 import SpeechBubble, { TAIL_HEIGHT } from "./SpeechBubble.jsx";
 import SpokenLine from "./SpokenLine.jsx";
 import { useAppTheme } from "../contexts/ThemeContext.jsx";
@@ -212,7 +213,13 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingHorizontal: spacing.lg,
   },
-  close: { position: "absolute", top: spacing.xxl, right: spacing.xl, padding: spacing.sm },
+  close: {
+    position: "absolute",
+    // Below the clock and battery, not under them.
+    top: Math.max(spacing.xxl, STATUS_BAR_INSET + spacing.sm),
+    right: spacing.xl,
+    padding: spacing.sm,
+  },
   lineWrap: {
     flex: 1,
     alignSelf: "stretch",

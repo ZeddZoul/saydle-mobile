@@ -1,7 +1,7 @@
 import { StyleSheet, Pressable, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, initialWindowMetrics } from "react-native-safe-area-context";
 import DisplayText from "./DisplayText.jsx";
 import { useAppTheme } from "../contexts/ThemeContext.jsx";
 import { useT } from "../lib/i18n.js";
@@ -24,8 +24,13 @@ import { spacing, type } from "../theme/tokens.js";
  * every screen under it has to reserve the same space, and four copies of a
  * magic number drift apart the first time the button size changes. It is the
  * status-bar inset plus the button and its padding.
+ *
+ * Measured rather than assumed. A flat 116 was right for a notch, and left
+ * content touching the header on phones with a Dynamic Island, whose inset is
+ * around 60. A constant is enough because the app only runs in portrait.
  */
-export const FLOATING_HEADER_INSET = 116;
+export const STATUS_BAR_INSET = initialWindowMetrics?.insets?.top ?? 0;
+export const FLOATING_HEADER_INSET = Math.max(116, STATUS_BAR_INSET + 76);
 
 const BUTTON = 44;
 
