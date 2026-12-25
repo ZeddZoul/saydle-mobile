@@ -1,4 +1,5 @@
 import { render, fireEvent, waitFor } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import OnboardingStep from "../../components/onboarding/OnboardingStep.jsx";
 
@@ -201,5 +202,35 @@ describe("OnboardingStep — navigation affordances", () => {
   it("shows Back when not the first step", async () => {
     const view = await renderStep({ question: single, isFirst: false });
     expect(await view.findByLabelText("Back")).toBeTruthy();
+  });
+});
+
+describe("OnboardingStep — typing steps and the keyboard", () => {
+  // Every ancestor's opacity, so a page hidden by any wrapper is caught.
+  const opacities = (node) => {
+    const found = [];
+    for (let n = node; n; n = n.parent) {
+      const { opacity } = StyleSheet.flatten(n.props?.style) ?? {};
+      if (typeof opacity === "number") found.push(opacity);
+    }
+    return found;
+  };
+
+  it("is fully visible from the first frame, and still is once focused", async () => {
+    const view = await renderStep({ question: text });
+    const input = view.getByPlaceholderText("Right now…");
+
+    expect(opacities(input).every((o) => o === 1)).toBe(true);
+
+    await fireEvent(input, "focus");
+    expect(opacities(view.getByPlaceholderText("Right now…")).every((o) => o === 1)).toBe(true);
+  });
+
+  it("closes the keyboard on return instead of adding a line", async () => {
+    const view = await renderStep({ question: text });
+    const input = await view.findByPlaceholderText("Right now…");
+
+    expect(input.props.submitBehavior).toBe("blurAndSubmit");
+    expect(input.props.returnKeyType).toBe("done");
   });
 });

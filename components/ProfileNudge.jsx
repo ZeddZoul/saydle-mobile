@@ -54,7 +54,9 @@ const ProfileNudge = ({ suggestion, completeness, onAnswer, onDismiss, style }) 
       toValue: 1,
       duration: 520,
       easing: Easing.out(Easing.cubic),
-      useNativeDriver: true,
+      // JS-driven so focusing the field mid-fade can't strand the card at the
+      // starting opacity. See OnboardingStep.
+      useNativeDriver: false,
     }).start();
   }, [suggestion?.key, enter]);
 
@@ -135,6 +137,8 @@ const ProfileNudge = ({ suggestion, completeness, onAnswer, onDismiss, style }) 
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           multiline
+          submitBehavior="blurAndSubmit"
+          returnKeyType="done"
           maxLength={TEXT_MAX}
           editable={!saving}
           placeholder={tf(`${qk}.placeholder`, question?.placeholder ?? t("nudge.placeholder"))}

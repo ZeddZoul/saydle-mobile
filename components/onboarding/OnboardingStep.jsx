@@ -48,19 +48,32 @@ const TEXTAREA_MAX_HEIGHT = 220;
  */
 const OnboardingStep = ({ question, value, onChange, onNext, onBack, onSkip, isFirst }) => {
   const { t, tf } = useT();
-  const enter = useRef(new Animated.Value(0)).current;
+  const isText = question.kind === "text";
+  // Typing steps don't fade in. They open the keyboard as they mount, and that
+  // relayout landing mid-fade left the whole page stuck at opacity 0 on iOS
+  // until the next keystroke. Starting them visible makes that impossible.
+  const enter = useRef(new Animated.Value(isText ? 1 : 0)).current;
   const [focused, setFocused] = useState(false);
   const [textareaHeight, setTextareaHeight] = useState(TEXTAREA_MIN_HEIGHT);
 
   useEffect(() => {
+    if (isText) {
+      enter.setValue(1);
+      return undefined;
+    }
+
     enter.setValue(0);
-    Animated.timing(enter, {
+    const animation = Animated.timing(enter, {
       toValue: 1,
       duration: 420,
       easing: Easing.out(Easing.cubic),
-      useNativeDriver: true,
-    }).start();
-  }, [enter, question.key]);
+      // Driven from JS on purpose: with the native driver, a re-render during
+      // the fade (an early tap) commits the stale starting opacity.
+      useNativeDriver: false,
+    });
+    animation.start();
+    return () => animation.stop();
+  }, [enter, isText, question.key]);
 
   const selectSingle = (optionValue) => {
     onChange(optionValue);
@@ -76,7 +89,6 @@ const OnboardingStep = ({ question, value, onChange, onNext, onBack, onSkip, isF
     );
   };
 
-  const isText = question.kind === "text";
   // A reflective free-text answer (not name/email/password) gets the soft,
   // growing textarea; the short fields keep the single-line pill.
   const isTextarea = isText && !question.inputType && question.key !== "callName";
@@ -164,6 +176,7 @@ const OnboardingStep = ({ question, value, onChange, onNext, onBack, onSkip, isF
             <ScrollView
               contentContainerStyle={[styles.scroll, centered && styles.scrollCentered]}
               keyboardShouldPersistTaps="handled"
+              keyboardDismissMode="on-drag"
               showsVerticalScrollIndicator={false}
             >
               <DisplayText
@@ -219,6 +232,10 @@ const OnboardingStep = ({ question, value, onChange, onNext, onBack, onSkip, isF
                       accessibilityLabel={title}
                       autoFocus
                       multiline
+                      // Return closes the keyboard; a new line would leave no
+                      // key that does.
+                      submitBehavior="blurAndSubmit"
+                      returnKeyType="done"
                       maxLength={TEXTAREA_MAX}
                       textAlignVertical="top"
                       autoCapitalize="sentences"
@@ -297,13 +314,14 @@ const OnboardingStep = ({ question, value, onChange, onNext, onBack, onSkip, isF
               </View>
             </ScrollView>
           </Animated.View>
-        </KeyboardAvoidingView>
 
-        {question.kind !== "single" ? (
-          <View style={styles.footer}>
-            <Button title={cta} onPress={handleNext} disabled={!canContinue} />
-          </View>
-        ) : null}
+          {/* Inside the avoiding view, so Continue rides above the keyboard. */}
+          {question.kind !== "single" ? (
+            <View style={styles.footer}>
+              <Button title={cta} onPress={handleNext} disabled={!canContinue} />
+            </View>
+          ) : null}
+        </KeyboardAvoidingView>
       </SafeAreaView>
     </GradientBackground>
   );
