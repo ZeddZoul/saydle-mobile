@@ -20,7 +20,7 @@ import StoryFrames from "./StoryFrames.jsx";
 import { shareCard } from "../lib/shareImage.js";
 import { exportStory, shareVideo, videoShareAvailable } from "../lib/videoStory.js";
 import { useT } from "../lib/i18n.js";
-import { colors, radius, spacing, type } from "../theme/tokens.js";
+import { radius, spacing, type } from "../theme/tokens.js";
 
 /**
  * Compose and send a shareable card.
@@ -159,8 +159,8 @@ const ShareSheet = ({ visible, affirmation, lines = null, date, onClose }) => {
                           styles.pill,
                           { borderColor: appTheme.border },
                           asVideo === video && {
-                            backgroundColor: appTheme.accent,
-                            borderColor: appTheme.accent,
+                            backgroundColor: appTheme.button,
+                            borderColor: appTheme.button,
                           },
                         ]}
                       >
@@ -168,7 +168,7 @@ const ShareSheet = ({ visible, affirmation, lines = null, date, onClose }) => {
                           style={[
                             styles.pillText,
                             { color: appTheme.sub },
-                            asVideo === video && styles.pillTextActive,
+                            asVideo === video && { color: appTheme.onButton },
                           ]}
                         >
                           {t(video ? "share.asVideo" : "share.asImage")}
@@ -198,8 +198,8 @@ const ShareSheet = ({ visible, affirmation, lines = null, date, onClose }) => {
                           styles.pill,
                           { borderColor: appTheme.border },
                           ratio.key === option.key && {
-                            backgroundColor: appTheme.accent,
-                            borderColor: appTheme.accent,
+                            backgroundColor: appTheme.button,
+                            borderColor: appTheme.button,
                           },
                         ]}
                       >
@@ -207,7 +207,7 @@ const ShareSheet = ({ visible, affirmation, lines = null, date, onClose }) => {
                           style={[
                             styles.pillText,
                             { color: appTheme.sub },
-                            ratio.key === option.key && styles.pillTextActive,
+                            ratio.key === option.key && { color: appTheme.onButton },
                           ]}
                         >
                           {t(`share.${option.key}`)}
@@ -234,7 +234,7 @@ const ShareSheet = ({ visible, affirmation, lines = null, date, onClose }) => {
                     style={[
                       styles.swatch,
                       { backgroundColor: option.bubble },
-                      slug === option.slug && { borderColor: appTheme.accent, borderWidth: 3 },
+                      slug === option.slug && { borderColor: appTheme.ink, borderWidth: 3 },
                     ]}
                   />
                 ))}
@@ -315,7 +315,6 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
   },
   pillText: { fontSize: 14, fontWeight: "600" },
-  pillTextActive: { color: colors.onAccent },
   swatch: {
     width: 40,
     height: 40,

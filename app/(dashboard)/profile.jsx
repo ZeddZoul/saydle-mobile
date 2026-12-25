@@ -23,7 +23,7 @@ import { useLocale } from "../../hooks/useLocale.js";
 import { DELETION_GRACE_DAYS } from "../../lib/config.js";
 import { messageFor, NetworkError } from "../../lib/errors.js";
 import { t as tNow, useT } from "../../lib/i18n.js";
-import { colors, radius, shadow, spacing, type } from "../../theme/tokens.js";
+import { colors, radius, spacing, type } from "../../theme/tokens.js";
 
 const TONES = [
   { value: "gentle", labelKey: "profile.toneGentle" },
@@ -42,10 +42,10 @@ const Chip = ({ label, active, disabled, onPress, theme }) => (
     style={[
       styles.chip,
       { borderColor: theme.border, backgroundColor: theme.surfaceStrong },
-      active && { backgroundColor: theme.accent, borderColor: theme.accent },
+      active && { backgroundColor: theme.button, borderColor: theme.button },
     ]}
   >
-    <Text style={[styles.chipText, { color: theme.sub }, active && styles.chipTextActive]}>
+    <Text style={[styles.chipText, { color: theme.sub }, active && { color: theme.onButton }]}>
       {label}
     </Text>
   </Pressable>
@@ -162,13 +162,8 @@ const Profile = () => {
 
       <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
         <View style={styles.identity}>
-          <View
-            style={[
-              styles.avatar,
-              { backgroundColor: theme.accent, shadowColor: theme.accent },
-            ]}
-          >
-            <DisplayText weight="bold" style={styles.avatarText}>
+          <View style={[styles.avatar, { backgroundColor: theme.bubble }]}>
+            <DisplayText weight="bold" style={[styles.avatarText, { color: theme.onBubble }]}>
               {initialsOf(user)}
             </DisplayText>
           </View>
@@ -430,10 +425,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     marginBottom: spacing.md,
-    ...shadow.button,
   },
   avatarText: {
-    color: colors.onAccent,
     fontSize: 26,
   },
   name: {
@@ -447,10 +440,9 @@ const styles = StyleSheet.create({
   },
   card: {
     backgroundColor: "rgba(255,255,255,0.55)",
-    borderRadius: radius.lg,
+    borderRadius: radius.xl,
     padding: spacing.lg,
     marginBottom: spacing.md,
-    ...shadow.soft,
   },
   sectionTitle: {
     ...type.sectionTitle,
@@ -495,17 +487,10 @@ const styles = StyleSheet.create({
     borderColor: colors.mauve,
     backgroundColor: colors.white,
   },
-  chipActive: {
-    backgroundColor: colors.coral,
-    borderColor: colors.coral,
-  },
   chipText: {
     color: colors.mauveDeep,
     fontSize: 14,
     fontWeight: "600",
-  },
-  chipTextActive: {
-    color: colors.onAccent,
   },
   hint: {
     fontSize: 13,

@@ -3,7 +3,7 @@ import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { useAppTheme } from "../contexts/ThemeContext.jsx";
 import { LOCALE_NAMES, SUPPORTED_LOCALES } from "../lib/i18n.js";
-import { colors, radius, spacing } from "../theme/tokens.js";
+import { radius, spacing } from "../theme/tokens.js";
 
 /**
  * The languages Saydle can actually be read in.
@@ -38,11 +38,13 @@ const LanguagePicker = ({ value, onChange, disabled = false }) => {
             style={[
               styles.pill,
               { borderColor: theme.border, backgroundColor: theme.surfaceStrong },
-              active && { borderColor: theme.accent, backgroundColor: theme.accent },
+              active && { borderColor: theme.button, backgroundColor: theme.button },
             ]}
           >
-            {active ? <Ionicons name="checkmark" size={15} color={colors.onAccent} /> : null}
-            <Text style={[styles.label, { color: theme.sub }, active && styles.labelActive]}>
+            {active ? <Ionicons name="checkmark" size={15} color={theme.onButton} /> : null}
+            <Text
+              style={[styles.label, { color: theme.sub }, active && { color: theme.onButton }]}
+            >
               {LOCALE_NAMES[locale]}
             </Text>
           </Pressable>
@@ -72,8 +74,5 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     fontWeight: "600",
-  },
-  labelActive: {
-    color: colors.onAccent,
   },
 });

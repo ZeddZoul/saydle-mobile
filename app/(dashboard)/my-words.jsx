@@ -23,7 +23,7 @@ import { useToast } from "../../contexts/ToastContext.jsx";
 import { useCustomAffirmations } from "../../hooks/useCustomAffirmations.js";
 import { messageFor } from "../../lib/errors.js";
 import { useT } from "../../lib/i18n.js";
-import { colors, radius, spacing, type } from "../../theme/tokens.js";
+import { radius, spacing, type } from "../../theme/tokens.js";
 
 const MAX_LENGTH = 200;
 
@@ -114,8 +114,6 @@ const MyWords = () => {
     <GradientBackground>
       <FloatingHeader title={t("myWords.title")} />
 
-      <OfflineBanner visible={offline} />
-
       <FlatList
         data={affirmations}
         keyExtractor={(item) => item.id}
@@ -124,6 +122,8 @@ const MyWords = () => {
         keyboardDismissMode="on-drag"
         ListHeaderComponent={
           <View style={styles.composer}>
+            <OfflineBanner visible={offline} />
+
             <Text style={[styles.prompt, { color: theme.sub }]}>{t("myWords.prompt")}</Text>
 
             <TextInput
@@ -137,13 +137,14 @@ const MyWords = () => {
               maxLength={MAX_LENGTH}
               editable={!saving}
               placeholder={t("myWords.placeholder")}
-              placeholderTextColor={colors.inkFaint}
+              placeholderTextColor={theme.sub}
               accessibilityLabel={t("myWords.label")}
               style={[
                 styles.input,
                 {
                   color: theme.ink,
-                  backgroundColor: focused ? theme.surfaceStrong : theme.surface,
+                  backgroundColor: theme.card,
+                  borderColor: focused ? theme.button : "transparent",
                 },
               ]}
             />
@@ -213,6 +214,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
     lineHeight: 26,
     minHeight: 110,
+    borderWidth: 1.5,
     padding: spacing.lg,
     borderRadius: radius.xl,
     textAlignVertical: "top",

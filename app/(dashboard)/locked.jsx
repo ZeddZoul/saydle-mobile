@@ -407,7 +407,7 @@ const styles = StyleSheet.create({
     alignItems: "flex-start",
     gap: spacing.md,
     borderWidth: 1,
-    borderRadius: radius.lg,
+    borderRadius: radius.xl,
     padding: spacing.lg,
     marginBottom: spacing.xl,
   },
@@ -436,7 +436,7 @@ const styles = StyleSheet.create({
   offer: { marginBottom: spacing.xl },
   sample: {
     borderWidth: 1,
-    borderRadius: radius.lg,
+    borderRadius: radius.xl,
     padding: spacing.lg,
     marginBottom: spacing.xl,
   },

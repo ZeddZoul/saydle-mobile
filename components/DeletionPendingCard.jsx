@@ -8,7 +8,7 @@ import { useAuth } from "../contexts/AuthContext.jsx";
 import { useToast } from "../contexts/ToastContext.jsx";
 import { messageFor } from "../lib/errors.js";
 import { useT } from "../lib/i18n.js";
-import { colors, radius, shadow, spacing } from "../theme/tokens.js";
+import { radius, spacing } from "../theme/tokens.js";
 
 const formatDate = (value) => {
   if (!value) return null;
@@ -86,10 +86,10 @@ const DeletionPendingCard = ({ style }) => {
           disabled={busy}
           accessibilityRole="button"
           accessibilityState={{ disabled: busy, busy }}
-          style={[styles.keep, { backgroundColor: theme.accent }, busy && styles.keepBusy]}
+          style={[styles.keep, { backgroundColor: theme.button }, busy && styles.keepBusy]}
           testID="deletion-keep"
         >
-          <Text style={styles.keepText}>{t("deletion.keep")}</Text>
+          <Text style={[styles.keepText, { color: theme.onButton }]}>{t("deletion.keep")}</Text>
         </Pressable>
       </View>
     </View>
@@ -103,7 +103,6 @@ const styles = StyleSheet.create({
     width: "100%",
     borderRadius: radius.xl,
     padding: spacing.lg,
-    ...shadow.soft,
   },
   header: {
     flexDirection: "row",
@@ -142,7 +141,6 @@ const styles = StyleSheet.create({
   },
   keepBusy: { opacity: 0.45 },
   keepText: {
-    color: colors.onAccent,
     fontSize: 15,
     fontWeight: "700",
   },

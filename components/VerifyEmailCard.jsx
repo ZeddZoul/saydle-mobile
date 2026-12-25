@@ -7,7 +7,7 @@ import { useAppTheme } from "../contexts/ThemeContext.jsx";
 import { useEmailVerification } from "../hooks/useEmailVerification.js";
 import { messageFor } from "../lib/errors.js";
 import { useT } from "../lib/i18n.js";
-import { colors, radius, shadow, spacing, type } from "../theme/tokens.js";
+import { radius, spacing, type } from "../theme/tokens.js";
 
 const CODE_LENGTH = 6;
 
@@ -130,9 +130,9 @@ const VerifyEmailCard = ({ style, compact = false }) => {
         maxLength={CODE_LENGTH}
         editable={!verifying}
         placeholder={t("verify.codePlaceholder")}
-        placeholderTextColor={colors.inkFaint}
+        placeholderTextColor={theme.sub}
         accessibilityLabel={t("verify.code")}
-        style={[styles.input, { color: theme.ink }]}
+        style={[styles.input, { color: theme.ink, backgroundColor: theme.gradient[0] }]}
       />
 
       {error ? (
@@ -169,11 +169,13 @@ const VerifyEmailCard = ({ style, compact = false }) => {
           accessibilityState={{ disabled: verifying || code.length !== CODE_LENGTH }}
           style={[
             styles.submit,
-            { backgroundColor: theme.accent },
+            { backgroundColor: theme.button },
             (verifying || code.length !== CODE_LENGTH) && styles.submitDisabled,
           ]}
         >
-          <Text style={styles.submitText}>{t("verify.submit")}</Text>
+          <Text style={[styles.submitText, { color: theme.onButton }]}>
+            {t("verify.submit")}
+          </Text>
         </Pressable>
       </View>
     </View>
@@ -196,7 +198,6 @@ const styles = StyleSheet.create({
     width: "100%",
     borderRadius: radius.xl,
     padding: spacing.lg,
-    ...shadow.soft,
   },
   doneCard: {
     flexDirection: "row",
@@ -234,8 +235,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
     marginTop: spacing.lg,
     paddingVertical: spacing.md,
-    borderRadius: radius.lg,
-    backgroundColor: "rgba(255,255,255,0.28)",
+    borderRadius: radius.xl,
   },
   actions: {
     flexDirection: "row",
@@ -259,7 +259,6 @@ const styles = StyleSheet.create({
     opacity: 0.45,
   },
   submitText: {
-    color: colors.onAccent,
     fontSize: 15,
     fontWeight: "700",
   },

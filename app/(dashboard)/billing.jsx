@@ -368,7 +368,7 @@ const styles = StyleSheet.create({
   sample: {
     marginTop: spacing.lg,
     padding: spacing.lg,
-    borderRadius: radius.lg,
+    borderRadius: radius.xl,
     borderWidth: 1,
     gap: spacing.sm,
   },
@@ -388,7 +388,7 @@ const styles = StyleSheet.create({
   },
   loading: { marginTop: spacing.xl },
   card: {
-    borderRadius: radius.lg,
+    borderRadius: radius.xl,
     padding: spacing.lg,
     marginBottom: spacing.lg,
   },

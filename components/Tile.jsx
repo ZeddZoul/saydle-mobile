@@ -46,7 +46,7 @@ const styles = StyleSheet.create({
   tile: {
     flex: 1,
     minHeight: 168,
-    borderRadius: radius.lg,
+    borderRadius: radius.xl,
     padding: spacing.md,
     justifyContent: "space-between",
   },

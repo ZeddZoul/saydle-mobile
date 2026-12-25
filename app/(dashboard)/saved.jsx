@@ -73,9 +73,8 @@ const Saved = () => {
     <GradientBackground>
       <FloatingHeader title={t("saved.title")} />
 
-      <OfflineBanner visible={offline} />
-
       <FlatList
+        ListHeaderComponent={offline ? <OfflineBanner visible /> : null}
         data={items}
         keyExtractor={(item) => item.affirmation.id}
         contentContainerStyle={items.length === 0 ? styles.emptyList : styles.list}

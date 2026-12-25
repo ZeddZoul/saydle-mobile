@@ -81,9 +81,8 @@ const styles = StyleSheet.create({
     // Bottom, not top. Anchored to the top it landed exactly on the greeting —
     // the toast fires on the same frame Today first paints, so a new account's
     // very first screen was "1 day in a row" sitting across their own name.
-    // Down here it overlaps nothing: the tab bar is below the screen, and the
-    // affirmation is optically centred well above.
-    bottom: spacing.lg,
+    // Clear of the bottom buttons, level with Today's other cards.
+    bottom: 108,
     left: spacing.lg,
     right: spacing.lg,
     zIndex: 10,

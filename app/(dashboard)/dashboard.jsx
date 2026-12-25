@@ -71,8 +71,6 @@ const Dashboard = () => {
       reserve={cardsHeight}
       chrome={
         <>
-          <OfflineBanner visible={offline} />
-
           <StreakToast
             streak={streak}
             visible={showStreak}
@@ -101,6 +99,8 @@ const Dashboard = () => {
               setCardsHeight(height > 0 ? height + spacing.sm : 0);
             }}
           >
+            <OfflineBanner visible={offline} />
+
             {/* Alone while it applies: an account about to be purged has one
                 question worth asking, and signing back in does not answer it. */}
             {deletion.pending ? (

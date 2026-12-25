@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import DisplayText from "./DisplayText.jsx";
 import { weekdayShort } from "../lib/dates.js";
-import { colors, radius, shadow, spacing } from "../theme/tokens.js";
+import { colors, radius, spacing } from "../theme/tokens.js";
 import { useT } from "../lib/i18n.js";
 import { useAppTheme } from "../contexts/ThemeContext.jsx";
 
@@ -22,7 +22,7 @@ const StreakStrip = ({ streak }) => {
   const hasStreak = current > 0;
 
   return (
-    <View style={[styles.card, theme.dark && styles.cardDark]}>
+    <View style={[styles.card, { backgroundColor: theme.card }]}>
       <View style={styles.header}>
         {hasStreak ? (
           <>
@@ -58,9 +58,9 @@ const StreakStrip = ({ streak }) => {
                 { borderColor: theme.sub },
                 day.seen && [
                   styles.dotSeen,
-                  { backgroundColor: theme.accent, borderColor: theme.accent },
+                  { backgroundColor: theme.ink, borderColor: theme.ink },
                 ],
-                day.isToday && !day.seen && { borderColor: theme.accent, borderWidth: 2 },
+                day.isToday && !day.seen && { borderColor: theme.ink, borderWidth: 2 },
                 day.isFuture && styles.dimmed,
               ]}
               accessibilityLabel={
@@ -70,7 +70,7 @@ const StreakStrip = ({ streak }) => {
               }
             >
               {day.seen ? (
-                <Ionicons name="checkmark" size={13} color={colors.onAccent} />
+                <Ionicons name="checkmark" size={13} color={theme.gradient[0]} />
               ) : null}
             </View>
           </View>
@@ -83,18 +83,13 @@ const StreakStrip = ({ streak }) => {
 export default StreakStrip;
 
 const styles = StyleSheet.create({
-  cardDark: {
-    backgroundColor: "rgba(255,255,255,0.08)",
-  },
   card: {
     width: "100%",
     maxWidth: 380,
     alignSelf: "center",
-    backgroundColor: "rgba(255,255,255,0.35)",
-    borderRadius: radius.lg,
+    borderRadius: radius.xl,
     paddingVertical: spacing.lg,
     paddingHorizontal: spacing.lg,
-    ...shadow.soft,
   },
   header: {
     flexDirection: "row",

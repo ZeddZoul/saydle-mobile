@@ -20,7 +20,6 @@ import DisplayText from "./DisplayText.jsx";
 import ReportButton from "./ReportButton.jsx";
 import ShareSheet from "./ShareSheet.jsx";
 import { TAIL_HEIGHT } from "./SpeechBubble.jsx";
-import OfflineBanner from "./OfflineBanner";
 import { useAppTheme } from "../contexts/ThemeContext.jsx";
 import { useFavorites } from "../hooks/useFavorites.js";
 import { useLibrary } from "../hooks/useLibrary.js";
@@ -262,7 +261,6 @@ const AffirmationFeed = ({ chrome, reserve = 0 }) => {
       {/* After the list, not before it. Later siblings paint on top in React
           Native, so chrome rendered first would sit *behind* the feed — visible
           but untappable, which reads as controls that have stopped working. */}
-      <OfflineBanner visible={library.offline} />
       {chrome}
 
       <ShareSheet

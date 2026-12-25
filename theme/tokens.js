@@ -1,10 +1,14 @@
 /**
  * The single source of truth for Saydle's visual language.
  *
- * Every screen and component pulls colour, spacing, radius, shadow, and type
+ * Every screen and component pulls colour, spacing, radius, and type
  * from here rather than hardcoding hex and numbers — that is what keeps the app
  * feeling like one product as it grows, and what makes a palette change a
  * one-file edit instead of a scavenger hunt.
+ *
+ * There are no shadows, on purpose. Everything is a flat shape on a flat page,
+ * and most cards are translucent: iOS casts a translucent view's shadow from
+ * its contents, so the text inside came out with a blurred copy behind it.
  */
 
 export const colors = {
@@ -50,46 +54,9 @@ export const spacing = {
 export const radius = {
   sm: 8,
   md: 12,
-  lg: 16,
+  // Cards, fields and tiles all share this one.
   xl: 24,
   pill: 999,
-};
-
-/**
- * iOS reads `shadow*`, Android reads `elevation`.
- *
- * **`elevation` is deliberately absent from the two translucent-surface shadows
- * below.** Android draws an elevation shadow from the view's outline and paints
- * it *under* the view — which is invisible under an opaque card and very visible
- * under one filled with `rgba(255,255,255,0.35)`. It shows through as a hard
- * grey rectangle inside the card, with square corners that ignore the border
- * radius, and it reads as a rendering bug rather than as depth. Confirmed on a
- * device by removing the token: the rectangle went with it.
- *
- * A translucent surface does not need the help anyway — the fill already
- * separates it from the backdrop. `button` keeps its elevation because buttons
- * are opaque.
- */
-export const shadow = {
-  soft: {
-    shadowColor: "#7A2E28",
-    shadowOpacity: 0.08,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 4 },
-  },
-  card: {
-    shadowColor: "#7A2E28",
-    shadowOpacity: 0.12,
-    shadowRadius: 18,
-    shadowOffset: { width: 0, height: 10 },
-  },
-  button: {
-    shadowColor: "#FF6F61",
-    shadowOpacity: 0.4,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 10 },
-    elevation: 7,
-  },
 };
 
 // Fraunces (an editorial serif) for display; the system sans for UI and body.

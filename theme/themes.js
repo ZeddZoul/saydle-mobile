@@ -12,8 +12,8 @@
  *   bubble      the speech bubble, with `onBubble` for everything inside it
  *   bubbleAlt   the second voice, for lists where bubbles alternate
  *   card        the third, and the quiet bubble used while practising
- *   button      the main button, with `onButton` for its label
- *   accent      fills and icons: selection, ticks, switches. Never small text —
+ *   button      the main button and anything selected, with `onButton` for its label
+ *   accent      fills and icons: meters, switches, spinners. Never small text —
  *               it is picked to be looked at, not read
  *   surface     translucent card fill that sits on the page
  *   border      hairlines: chip outlines, unfilled dots

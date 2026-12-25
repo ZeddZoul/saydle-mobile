@@ -52,9 +52,8 @@ const Favorites = () => {
     <GradientBackground>
       <FloatingHeader title={t("tabs.favorites")} trailing={shelf} />
 
-      <OfflineBanner visible={offline} />
-
       <FlatList
+        ListHeaderComponent={offline ? <OfflineBanner visible /> : null}
         data={favorites}
         keyExtractor={(item) => item.affirmation.id}
         contentContainerStyle={favorites.length === 0 ? styles.emptyList : styles.list}

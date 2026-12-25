@@ -5,7 +5,7 @@ import DisplayText from "../DisplayText.jsx";
 import FadeInView from "../FadeInView.jsx";
 import Sparkles from "../Sparkles.jsx";
 import { addDays, todayLocal, weekdayShort } from "../../lib/dates.js";
-import { colors, radius, shadow, spacing } from "../../theme/tokens.js";
+import { colors, radius, spacing } from "../../theme/tokens.js";
 import { useT } from "../../lib/i18n.js";
 
 /** Monday-anchored week containing `today`, with today marked as earned. */
@@ -71,7 +71,7 @@ const StreakPreview = () => {
                 </Text>
                 <View style={[styles.dot, day.seen && styles.dotSeen]}>
                   {day.seen ? (
-                    <Ionicons name="checkmark" size={13} color={colors.onAccent} />
+                    <Ionicons name="checkmark" size={13} color={colors.white} />
                   ) : null}
                 </View>
               </FadeInView>
@@ -101,11 +101,10 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   card: {
-    backgroundColor: "rgba(255,255,255,0.35)",
-    borderRadius: radius.lg,
+    backgroundColor: "rgba(255,255,255,0.6)",
+    borderRadius: radius.xl,
     paddingVertical: spacing.lg,
     paddingHorizontal: spacing.lg,
-    ...shadow.soft,
   },
   week: {
     flexDirection: "row",
@@ -134,8 +133,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   dotSeen: {
-    backgroundColor: colors.coral,
-    borderColor: colors.coral,
+    backgroundColor: colors.ink,
+    borderColor: colors.ink,
   },
   caption: {
     marginTop: spacing.lg,

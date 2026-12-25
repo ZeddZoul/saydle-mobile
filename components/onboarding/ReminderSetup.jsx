@@ -6,7 +6,7 @@ import * as Haptics from "expo-haptics";
 import FadeInView from "../FadeInView.jsx";
 import DisplayText from "../DisplayText.jsx";
 import { MAX_PER_DAY, toClock, toMinutes } from "../../lib/reminders.js";
-import { colors, radius, shadow, spacing, type } from "../../theme/tokens.js";
+import { colors, radius, spacing, type } from "../../theme/tokens.js";
 import { useT } from "../../lib/i18n.js";
 import { useAppTheme } from "../../contexts/ThemeContext.jsx";
 
@@ -184,9 +184,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: spacing.md,
     backgroundColor: "rgba(255,255,255,0.5)",
-    borderRadius: radius.lg,
+    borderRadius: radius.xl,
     padding: spacing.lg,
-    ...shadow.soft,
   },
   previewIcon: {
     width: 40,
@@ -215,9 +214,8 @@ const styles = StyleSheet.create({
   },
   card: {
     backgroundColor: "rgba(255,255,255,0.35)",
-    borderRadius: radius.lg,
+    borderRadius: radius.xl,
     padding: spacing.lg,
-    ...shadow.soft,
   },
   cardHeader: {
     flexDirection: "row",
@@ -254,7 +252,7 @@ const styles = StyleSheet.create({
   timeChip: {
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.lg,
-    borderRadius: radius.md,
+    borderRadius: radius.pill,
     backgroundColor: "rgba(255,255,255,0.6)",
   },
   timeChipText: {
