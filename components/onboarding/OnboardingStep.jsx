@@ -20,6 +20,7 @@ import OptionRow from "./OptionRow.jsx";
 import ReminderSetup from "./ReminderSetup.jsx";
 import StreakPreview from "./StreakPreview.jsx";
 import BenefitsPanel from "./BenefitsPanel.jsx";
+import ConsentPanel from "./ConsentPanel.jsx";
 import ThemePicker from "../ThemePicker.jsx";
 import { DEFAULT_THEME } from "../../theme/themes.js";
 import { requestPermission } from "../../lib/notifications.js";
@@ -87,6 +88,7 @@ const OnboardingStep = ({ question, value, onChange, onNext, onBack, onSkip, isF
   // value is on screen, rather than surprising them with a sheet later.
   const handleNext = async () => {
     if (question.kind === "reminders") await requestPermission();
+    if (question.kind === "consent") onChange(true);
     onNext();
   };
   // Guarded: for multi steps `value` is an array, so text checks must not run.
@@ -256,6 +258,8 @@ const OnboardingStep = ({ question, value, onChange, onNext, onBack, onSkip, isF
 
                 {question.kind === "benefits" && <BenefitsPanel />}
 
+                {question.kind === "consent" && <ConsentPanel />}
+
                 {isText && !isTextarea && (
                   <TextInput
                     style={[styles.input, focused && styles.inputFocused]}
@@ -290,14 +294,6 @@ const OnboardingStep = ({ question, value, onChange, onNext, onBack, onSkip, isF
                     onSubmitEditing={canContinue ? onNext : undefined}
                   />
                 )}
-
-                {/* Said once, where the typing starts, rather than on all ten
-                    text steps. The privacy policy carries the full version;
-                    this is the part someone should not have to go looking for
-                    before they answer. */}
-                {question.aiNote ? (
-                  <Text style={styles.aiNote}>{t("questions.aiNote")}</Text>
-                ) : null}
               </View>
             </ScrollView>
           </Animated.View>
@@ -316,14 +312,6 @@ const OnboardingStep = ({ question, value, onChange, onNext, onBack, onSkip, isF
 export default OnboardingStep;
 
 const styles = StyleSheet.create({
-  aiNote: {
-    fontSize: 12,
-    lineHeight: 17,
-    color: colors.mauveDeep,
-    textAlign: "center",
-    marginTop: spacing.lg,
-    paddingHorizontal: spacing.md,
-  },
   safe: { flex: 1 },
   flex: { flex: 1 },
   header: {

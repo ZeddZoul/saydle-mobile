@@ -110,7 +110,9 @@
     "personalizationLocked": "A estas alturas Saydle te conoce bastante bien: en qué estás trabajando, el tono que te va, cómo has estado.",
     "personalizationLockedGap": "Nada de eso llega todavía a tus afirmaciones.",
     "personalizationCta": "Deja que Saydle escriba las tuyas",
-    "personalizationUnlocked": "Saydle usa todo esto. Cada afirmación que lees está escrita a partir de ello."
+    "personalizationUnlocked": "Saydle usa todo esto. Cada afirmación que lees está escrita a partir de ello.",
+    "ai": "Afirmaciones escritas con IA",
+    "aiHint": "Si está activado, un servicio externo de IA escribe tus afirmaciones a partir de tu nombre y tus respuestas, y otro las lee en voz alta. Si está desactivado, no se envía nada nuevo al servicio de escritura, y las frases que escribiste tú no se envían al servicio de voz."
   },
   "offline": {
     "banner": "Sin conexión: mostrando tus afirmaciones guardadas"
@@ -305,7 +307,11 @@
       "subtitle": "No hace falta contarlo todo.",
       "placeholder": "Todo lo que quieras contar, o muy poco"
     },
-    "aiNote": "Tus respuestas se envían al servicio que escribe tus afirmaciones. Nada de esto se comparte con nadie más, y puedes saltarte cualquier pregunta."
+    "aiConsent": {
+      "title": "La IA escribe tus afirmaciones",
+      "subtitle": "Saydle envía parte de lo que nos cuentas a empresas de IA externas, para que las frases encajen contigo.",
+      "cta": "Acepto"
+    }
   },
   "verify": {
     "eyebrow": "Confirma tu correo",
@@ -507,5 +513,16 @@
   "legal": {
     "terms": "Condiciones de uso",
     "privacy": "Política de privacidad"
+  },
+  "consent": {
+    "writing": {
+      "name": "Un servicio externo de escritura con IA",
+      "body": "Escribe tus afirmaciones. Recibe tu nombre y tus respuestas, incluidas las que des sobre tu ánimo, tus relaciones, tu religión y tus creencias."
+    },
+    "voice": {
+      "name": "Un servicio externo de voz con IA",
+      "body": "Lee tus afirmaciones en voz alta. Recibe el texto de cada frase, incluidas las que escribas tú, pero nunca los datos de tu cuenta."
+    },
+    "control": "Puedes saltarte las preguntas personales y desactivar esto cuando quieras en Perfil."
   }
 }

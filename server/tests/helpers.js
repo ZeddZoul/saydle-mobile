@@ -35,6 +35,8 @@ export async function entitle(user, { days = 30 } = {}) {
   user.subscription.expiresAt = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
   user.subscription.source = "app_store";
   user.subscription.verifiedAt = new Date();
+  // Premium readers in these tests have agreed to AI; aiConsent.test.js covers no.
+  user.preferences.aiConsent = true;
   await user.save();
   return user;
 }

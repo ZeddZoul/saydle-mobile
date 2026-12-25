@@ -10,6 +10,7 @@ import { profileNeedsCare, FREE_TEXT_FIELDS } from "../config/profileFields.js";
 import { LANGUAGE_NAMES, resolveLocale } from "../config/locales.js";
 import { PROMPT_VERSION } from "../prompts/affirmation.prompt.js";
 import { PAUSE_GENERATION_WHEN_PENDING } from "../config/deletion.js";
+import { allowsAi } from "./aiConsent.service.js";
 import { isEntitled } from "./subscription.service.js";
 import { isPending } from "./deletion.service.js";
 
@@ -175,6 +176,7 @@ export function scheduleReplenish(user, options) {
   // through this function, and one of them forgetting is a bill nobody notices
   // until it arrives.
   if (!isEntitled(user)) return Promise.resolve(null);
+  if (!allowsAi(user)) return Promise.resolve(null);
 
   const key = String(user._id ?? user.id);
   const running = inFlight.get(key);
@@ -324,6 +326,9 @@ async function upgradeScheduled(user, locale) {
  */
 async function tryGenerate(user, count) {
   if (!env.AI_ENABLED || count <= 0) return [];
+  // The last door before their answers leave, so it is checked here as well as
+  // where the work is scheduled.
+  if (!allowsAi(user)) return [];
 
   const prefs = user.preferences ?? {};
   // Falls back to English for any locale we can't moderate, so we never generate

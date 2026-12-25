@@ -69,7 +69,10 @@ never your name or account details. <strong>RevenueCat</strong> processes
 subscription events from the app stores. <strong>Resend</strong> delivers
 account emails such as verification codes and password resets.</p>
 <p>Google Vertex AI receives your profile and onboarding answers, and your first
-name if you have asked to be addressed by it. These providers process data on
+name if you have asked to be addressed by it. We ask for your agreement in the
+app before any of that is sent, and you can withdraw it at any time in
+Profile. If you do, your affirmations come from our built-in collection
+instead. These providers process data on
 servers in the United States under their standard contractual clauses, and none
 of them is permitted to use your data for its own purposes.</p>
 

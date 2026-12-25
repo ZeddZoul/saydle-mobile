@@ -82,6 +82,10 @@ const userSchema = new mongoose.Schema(
       // palette itself lives on the client (theme/themes.js).
       theme: { type: String, default: "dawn" },
       useFirstName: { type: Boolean, default: true },
+      // Permission to send their answers to third-party AI. Null until asked;
+      // read it through services/aiConsent.service.js, never directly.
+      aiConsent: { type: Boolean, default: null },
+      aiConsentAt: { type: Date, default: null },
       // Reminders are delivered as LOCAL notifications from the device, so these
       // are settings to sync across installs — the server never sends a push.
       // Stored as a window ("N times between start and end") rather than a flat

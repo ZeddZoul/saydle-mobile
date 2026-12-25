@@ -1,4 +1,5 @@
 import { completeness, nextSuggestions } from "../services/profile.service.js";
+import { ensureSampleLine } from "../services/sampleLine.service.js";
 import { resetFutureFeed, ensureFeed } from "../services/affirmation.service.js";
 
 const serialize = (user) => ({
@@ -34,6 +35,14 @@ export async function updateProfile(req, res, next) {
       await resetFutureFeed(req.user);
       await ensureFeed(req.user);
     }
+
+    // One line written for them, kept forever, shown on the paywall. The single
+    // deliberate exception to not spending model time on a free account — a
+    // promise that Saydle will write for you is worth far less than one
+    // sentence proving it. It happens here rather than at registration because
+    // this is the first moment we hold both their answers and their permission
+    // to use them. Not awaited: nobody should wait on a model to save a form.
+    if (contentChanged) ensureSampleLine(req.user).catch(() => {});
 
     res.json(serialize(req.user));
   } catch (err) {
