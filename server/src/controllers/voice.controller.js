@@ -3,6 +3,7 @@ import { VoiceClip } from "../models/VoiceClip.js";
 import { User } from "../models/User.js";
 import { AppError } from "../utils/AppError.js";
 import { clipFor, clipsForSession, voiceAvailable } from "../services/voice.service.js";
+import { allowsAi } from "../services/aiConsent.service.js";
 import { isEntitled } from "../services/subscription.service.js";
 import { DEFAULT_VOICE, VOICE_IDS, isVoiceKey, resolveVoice } from "../config/voices.js";
 
@@ -58,7 +59,7 @@ export async function session(req, res, next) {
     // Only lines this reader can actually see: their own, or the shared bank.
     const lines = await Affirmation.find(
       { _id: { $in: ids }, $or: [{ user: req.user._id }, { user: null }] },
-      { text: 1 },
+      { text: 1, user: 1 },
     ).lean();
 
     if (lines.length === 0) throw AppError.notFound("Those lines are not yours to play.");
@@ -70,7 +71,14 @@ export async function session(req, res, next) {
 
     const voice = resolveVoice(req.user, localDay(req));
     const clips = await clipsForSession(
-      ordered.map((l) => ({ id: l._id, text: l.text })),
+      // A line that is theirs — written by them, or for them — goes to the voice
+      // service only with their agreement. The shared bank says nothing about
+      // anyone, so it is read aloud either way.
+      ordered.map((l) => ({
+        id: l._id,
+        text: l.text,
+        private: !!l.user && !allowsAi(req.user),
+      })),
       VOICE_IDS[voice],
       // Passed so it can be taken back out. The model was told to use it, and
       // a name is the one word a synthetic voice must not get wrong.

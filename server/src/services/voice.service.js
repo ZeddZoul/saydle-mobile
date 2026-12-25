@@ -145,7 +145,7 @@ export async function clipsForSession(lines, voiceId, { name } = {}) {
 
   for (const line of lines) {
     const spoken = spokenFor(line.text, { name });
-    const clip = await clipFor(spoken, voiceId);
+    const clip = line.private ? null : await clipFor(spoken, voiceId);
 
     clips.push({
       id: String(line.id ?? line._id ?? ""),

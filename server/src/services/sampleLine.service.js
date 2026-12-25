@@ -1,6 +1,7 @@
 import { User } from "../models/User.js";
 import { logger } from "../lib/logger.js";
 import { env } from "../config/env.js";
+import { allowsAi } from "./aiConsent.service.js";
 import { generateAffirmations } from "./vertex.service.js";
 import { filterAffirmations, focusNeedsCare } from "./moderation.service.js";
 import { profileNeedsCare } from "../config/profileFields.js";
@@ -24,6 +25,8 @@ import { resolveLocale, LANGUAGE_NAMES } from "../config/locales.js";
  */
 export async function ensureSampleLine(user, { force = false } = {}) {
   if (!force && user.sampleLine) return user.sampleLine;
+
+  if (!allowsAi(user)) return null;
 
   const locale = resolveLocale(user.locale);
 

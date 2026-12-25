@@ -5,6 +5,7 @@
     "dockerfilePath": "server/Dockerfile"
   },
   "deploy": {
+    "preDeployCommand": "node server/migrations/run.js",
     "healthcheckPath": "/healthz",
     "healthcheckTimeout": 120,
     "restartPolicyType": "ON_FAILURE",

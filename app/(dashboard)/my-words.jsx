@@ -121,6 +121,7 @@ const MyWords = () => {
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.list}
         keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
         ListHeaderComponent={
           <View style={styles.composer}>
             <Text style={[styles.prompt, { color: theme.sub }]}>{t("myWords.prompt")}</Text>
@@ -131,6 +132,8 @@ const MyWords = () => {
               onFocus={() => setFocused(true)}
               onBlur={() => setFocused(false)}
               multiline
+              submitBehavior="blurAndSubmit"
+              returnKeyType="done"
               maxLength={MAX_LENGTH}
               editable={!saving}
               placeholder={t("myWords.placeholder")}

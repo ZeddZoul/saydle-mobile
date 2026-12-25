@@ -285,6 +285,24 @@ const Profile = () => {
           <Text style={[styles.hint, { color: theme.sub }]}>{t("profile.languageHint")}</Text>
         </View>
 
+        {/* Where the onboarding choice can be changed, either way. */}
+        <View style={[styles.card, { backgroundColor: theme.surface }]}>
+          <View style={styles.reminderHeader}>
+            <DisplayText style={[styles.sectionTitle, { color: theme.ink }]}>
+              {t("profile.ai")}
+            </DisplayText>
+            <Switch
+              value={preferences.aiConsent === true}
+              onValueChange={(aiConsent) => save({ aiConsent })}
+              disabled={saving}
+              trackColor={{ true: theme.accent, false: theme.border }}
+              thumbColor={colors.white}
+              accessibilityLabel={t("profile.ai")}
+            />
+          </View>
+          <Text style={[styles.hint, { color: theme.sub }]}>{t("profile.aiHint")}</Text>
+        </View>
+
         <View style={[styles.card, { backgroundColor: theme.surface }]}>
           <View style={styles.reminderHeader}>
             <DisplayText style={[styles.sectionTitle, { color: theme.ink }]}>

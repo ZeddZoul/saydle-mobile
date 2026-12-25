@@ -1,5 +1,6 @@
 import { Affirmation } from "../models/Affirmation.js";
 import { logger } from "../lib/logger.js";
+import { allowsAi } from "./aiConsent.service.js";
 import { generateAffirmations, AiUnavailableError } from "./vertex.service.js";
 import { filterAffirmations, focusNeedsCare } from "./moderation.service.js";
 import { profileNeedsCare, FREE_TEXT_FIELDS } from "../config/profileFields.js";
@@ -20,6 +21,8 @@ import { PROMPT_VERSION } from "../prompts/affirmation.prompt.js";
  * would put the daily feed's timing at the mercy of a 60-second call.
  */
 export async function generateForLibrary(user, count) {
+  if (!allowsAi(user)) return [];
+
   const prefs = user.preferences ?? {};
   const locale = resolveLocale(user.locale);
 

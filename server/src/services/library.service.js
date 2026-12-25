@@ -4,6 +4,7 @@ import { Saved } from "../models/Saved.js";
 import { User } from "../models/User.js";
 import { logger } from "../lib/logger.js";
 import { resolveLocale } from "../config/locales.js";
+import { allowsAi } from "./aiConsent.service.js";
 import { isEntitled } from "./subscription.service.js";
 import { completeness } from "../services/profile.service.js";
 import { generateForLibrary } from "./libraryGeneration.js";
@@ -59,7 +60,10 @@ function batchQuery(user) {
   // Same collection, same shape, same real ids — so favouriting, saving and
   // sharing work identically on both and nothing downstream has to care which
   // kind of feed it is looking at.
-  if (!isEntitled(user)) return { user: null, source: "curated", locale };
+  //
+  // So does a premium reader who said no to AI: nothing is generated for them,
+  // and an empty library is not what they agreed to instead.
+  if (!isEntitled(user) || !allowsAi(user)) return { user: null, source: "curated", locale };
 
   return { user: user._id, source: "generated", locale, library: true };
 }
@@ -117,7 +121,7 @@ export async function advanceCursor(user, position) {
 function needsRefill(user, remaining) {
   // The curated bank is fixed and shared; there is nothing to write more of,
   // and writing it would mean generating for someone who has not paid.
-  if (!isEntitled(user)) return false;
+  if (!isEntitled(user) || !allowsAi(user)) return false;
 
   if (remaining <= REFILL_BELOW) return true;
 
@@ -137,7 +141,7 @@ export function scheduleRefill(user, options) {
   // model gets paid, so this is where the decision belongs. `warm` calls it
   // directly from a route, so relying on needsRefill alone would leave a door
   // open straight to the bill.
-  if (!isEntitled(user)) return Promise.resolve(null);
+  if (!isEntitled(user) || !allowsAi(user)) return Promise.resolve(null);
 
   const key = String(user._id ?? user.id);
   const running = inFlight.get(key);

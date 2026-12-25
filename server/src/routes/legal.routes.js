@@ -52,7 +52,7 @@ profile answers — how you have been feeling, what you want to focus on, the to
 that suits you. Sharing these is optional; they exist so your affirmations can
 be written for you rather than for everyone.</p>
 <p><strong>What you do in the app.</strong> Affirmations you favourite or save,
-lines you write yourself, your reading streak, and preferences such as theme,
+lines you write yourself, lines you report to us, your reading streak, and preferences such as theme,
 language, reminder times and reading voice.</p>
 <p><strong>Subscription status.</strong> Whether you have an active
 subscription, reported by Apple or Google via RevenueCat. Payment details never
@@ -69,7 +69,10 @@ never your name or account details. <strong>RevenueCat</strong> processes
 subscription events from the app stores. <strong>Resend</strong> delivers
 account emails such as verification codes and password resets.</p>
 <p>Google Vertex AI receives your profile and onboarding answers, and your first
-name if you have asked to be addressed by it. These providers process data on
+name if you have asked to be addressed by it. We ask for your agreement in the
+app before any of that is sent, and you can withdraw it at any time in
+Profile. If you do, your affirmations come from our built-in collection
+instead. These providers process data on
 servers in the United States under their standard contractual clauses, and none
 of them is permitted to use your data for its own purposes.</p>
 

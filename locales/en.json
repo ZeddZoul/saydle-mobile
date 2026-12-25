@@ -110,7 +110,9 @@
     "personalizationLocked": "Saydle knows you fairly well by now — what you're working on, the tone that suits you, how you've been.",
     "personalizationLockedGap": "None of it reaches your affirmations yet.",
     "personalizationCta": "Let Saydle write yours",
-    "personalizationUnlocked": "Saydle uses all of this. Every affirmation you read is written from it."
+    "personalizationUnlocked": "Saydle uses all of this. Every affirmation you read is written from it.",
+    "ai": "AI-written affirmations",
+    "aiHint": "When this is on, an outside AI service writes your affirmations from your first name and answers, and another reads them aloud. When it's off, nothing new is sent to the writing service, and lines you wrote yourself aren't sent to the voice service."
   },
   "offline": {
     "banner": "Offline — showing your saved affirmations"
@@ -355,7 +357,24 @@
     "terms": "Terms of Use",
     "privacy": "Privacy Policy"
   },
-  "questions": {
-    "aiNote": "Your answers are sent to the service that writes your affirmations. Nothing here is shared with anyone else, and you can skip any question."
+  "consent": {
+    "writing": {
+      "name": "An outside AI writing service",
+      "body": "Writes your affirmations. It gets your first name and your answers, including any you give about mood, relationships, religion and beliefs."
+    },
+    "voice": {
+      "name": "An outside AI voice service",
+      "body": "Reads your affirmations aloud. It gets the words of each line, including lines you write yourself, but never your account details."
+    },
+    "control": "You can skip personal questions, and turn this off at any time in Profile."
+  },
+  "report": {
+    "label": "Report this affirmation",
+    "title": "Report this line?",
+    "body": "Tell us if a line is offensive, harmful or just wrong. Our team will review it.",
+    "send": "Report",
+    "thanks": "Thank you. We'll review this line.",
+    "failed": "That didn't send. Please try again.",
+    "cancel": "Cancel"
   }
 }

@@ -31,6 +31,8 @@ const schema = z
     // a missing key costs the quality of the voice and nothing else.
     ELEVENLABS_API_KEY: z.string().optional(),
     MAIL_FROM: z.string().default("Saydle <noreply@saydle.com>"),
+    // Where a reported line is sent to be read by a person.
+    SUPPORT_EMAIL: z.string().default("support@saydle.com"),
 
     CORS_ORIGIN: z.string().default(""),
     LOG_LEVEL: z

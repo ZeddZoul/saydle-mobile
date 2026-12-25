@@ -1,4 +1,4 @@
-import { render, fireEvent } from "@testing-library/react-native";
+import { render, fireEvent, waitFor } from "@testing-library/react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import * as Notifications from "expo-notifications";
 import OnboardingStep from "../../components/onboarding/OnboardingStep.jsx";
@@ -160,52 +160,55 @@ describe("the flow", () => {
  * fixed copy here used to be the words "Cancel anytime."
  */
 /**
- * Consent where the data is given.
+ * Permission before anything personal is asked.
  *
- * Guideline 5.1.2 wants permission before user data goes to a third party, and
- * the onboarding free text is the most personal thing Saydle holds: how someone
- * has been feeling, what they want to stop believing. It goes to Google Vertex.
- * A linked privacy policy is the full disclosure; this is the part nobody
- * should have to go looking for before they answer.
+ * Guideline 5.1.2(i) wants sharing with third-party AI clearly disclosed and
+ * explicitly agreed to. What people tell Saydle goes to Google and their lines
+ * go to ElevenLabs, so the step says so and asks. The
+ * privacy policy it links to is where the companies are named.
  */
-describe("the third-party disclosure", () => {
+describe("the AI consent step", () => {
   const { ONBOARDING_QUESTIONS: QUESTIONS } = require("../../lib/onboardingQuestions.js");
+  const { buildSignupPayload } = require("../../lib/onboardingSubmit.js");
+  const index = QUESTIONS.findIndex((q) => q.kind === "consent");
+  const question = QUESTIONS[index];
 
-  const flagged = QUESTIONS.filter((q) => q.aiNote);
-
-  it("is carried by a question that actually collects free text", () => {
-    expect(flagged.length).toBeGreaterThan(0);
-    for (const q of flagged) expect(q.kind).toBe("text");
+  it("comes before every personal question, and only the name comes first", () => {
+    expect(QUESTIONS.slice(0, index).map((q) => q.key)).toEqual(["callName"]);
   });
 
-  it("is said once rather than on all ten text steps", () => {
-    // Repeated on every step it stops being read, which is the same as not
-    // saying it.
-    expect(flagged).toHaveLength(1);
+  it("says outside AI gets the data, and that religion is part of it", async () => {
+    const view = await renderStep({ question });
+
+    expect(view.getByText(/written by AI/)).toBeTruthy();
+    expect(view.getByText("An outside AI writing service")).toBeTruthy();
+    expect(view.getByText("An outside AI voice service")).toBeTruthy();
+    expect(view.getByText(/religion and beliefs/)).toBeTruthy();
+    expect(view.getByText("Privacy Policy")).toBeTruthy();
   });
 
-  it("appears before anything personal has been typed", async () => {
-    const [question] = flagged;
-    const view = await renderStep({ question, value: "" });
-
-    expect(
-      await view.findByText(/sent to the service that writes your affirmations/i),
-    ).toBeTruthy();
+  it("cannot be skipped past without answering", async () => {
+    const view = await renderStep({ question });
+    expect(view.queryByText("Skip")).toBeNull();
   });
 
-  it("says the answer can be skipped, and means it", async () => {
-    const [question] = flagged;
-    const view = await renderStep({ question, value: "" });
+  it("offers agreement as the only way on, and says it can be undone", async () => {
+    const onChange = jest.fn();
+    const onNext = jest.fn();
+    const view = await renderStep({ question, onChange, onNext });
 
-    expect(await view.findByText(/skip any question/i)).toBeTruthy();
-    expect(question.skippable).toBe(true);
+    expect(view.queryByText("Continue without AI")).toBeNull();
+    expect(view.getByText(/turn this off at any time in Profile/)).toBeTruthy();
+
+    await fireEvent.press(view.getByText("I agree"));
+
+    expect(onChange).toHaveBeenCalledWith(true);
+    await waitFor(() => expect(onNext).toHaveBeenCalledTimes(1));
+    expect(buildSignupPayload({ aiConsent: true }).preferences.aiConsent).toBe(true);
   });
 
-  it("stays off the steps that ask for nothing personal", async () => {
-    const theme = QUESTIONS.find((q) => q.kind === "theme");
-    const view = await renderStep({ question: theme, value: undefined });
-
-    expect(view.queryByText(/sent to the service/i)).toBeNull();
+  it("sends no answer when none was given", () => {
+    expect(buildSignupPayload({}).preferences).not.toHaveProperty("aiConsent");
   });
 });
 

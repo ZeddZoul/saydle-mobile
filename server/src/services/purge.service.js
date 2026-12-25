@@ -4,6 +4,7 @@ import { Tombstone } from "../models/Tombstone.js";
 import { Affirmation } from "../models/Affirmation.js";
 import { FeedEntry } from "../models/FeedEntry.js";
 import { Favorite } from "../models/Favorite.js";
+import { Report } from "../models/Report.js";
 import { Saved } from "../models/Saved.js";
 import { RefreshToken } from "../models/RefreshToken.js";
 import { EmailVerificationToken } from "../models/EmailVerificationToken.js";
@@ -33,6 +34,7 @@ const OWNED = [
   { model: FeedEntry, field: "user" },
   { model: Favorite, field: "user" },
   { model: Saved, field: "user" },
+  { model: Report, field: "user" },
   { model: Affirmation, field: "user" },
   { model: RefreshToken, field: "user" },
   { model: EmailVerificationToken, field: "user" },

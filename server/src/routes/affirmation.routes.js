@@ -11,6 +11,7 @@ import {
 } from "../validators/affirmation.schema.js";
 import * as ctrl from "../controllers/affirmation.controller.js";
 import * as custom from "../controllers/custom.controller.js";
+import { reportAffirmation } from "../controllers/report.controller.js";
 
 export const affirmationRouter = Router();
 
@@ -33,6 +34,8 @@ affirmationRouter.delete(
   validate(idParamSchema, "params"),
   ctrl.removeFavorite,
 );
+
+affirmationRouter.post("/:id/report", validate(idParamSchema, "params"), reportAffirmation);
 
 export const categoryRouter = Router();
 categoryRouter.get("/", requireAuth, ctrl.listCategories);

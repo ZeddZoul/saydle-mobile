@@ -60,6 +60,7 @@ beforeEach(async () => {
   user.subscription.status = "active";
   user.subscription.expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
   user.subscription.verifiedAt = new Date();
+  user.preferences.aiConsent = true;
   await user.save();
 });
 
@@ -420,6 +421,7 @@ describe("the read path never waits for the model", () => {
     fresh.subscription.status = "active";
     fresh.subscription.expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
     fresh.subscription.verifiedAt = new Date();
+    fresh.preferences.aiConsent = true;
     await fresh.save();
 
     await scheduleReplenish(fresh);
@@ -443,6 +445,7 @@ describe("who we spend model time on", () => {
     user.subscription.status = "active";
     user.subscription.expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
     user.subscription.verifiedAt = new Date();
+    user.preferences.aiConsent = true;
     await user.save();
   };
 
