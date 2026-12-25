@@ -20,6 +20,8 @@ export function signAccessToken(user) {
 export function verifyAccessToken(token) {
   try {
     return jwt.verify(token, env.JWT_ACCESS_SECRET, {
+      // Pinned: the token's own header never gets to choose how it is checked.
+      algorithms: ["HS256"],
       issuer: "saydle",
       audience: "saydle-app",
     });
