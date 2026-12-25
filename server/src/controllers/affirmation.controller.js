@@ -180,6 +180,8 @@ export async function updatePreferences(req, res, next) {
     for (const [key, value] of Object.entries(prefs)) {
       req.user.preferences[key] = value;
     }
+    // When they answered, which is the half of a consent record a boolean loses.
+    if (prefs.aiConsent !== undefined) req.user.preferences.aiConsentAt = new Date();
 
     await req.user.save();
 

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import DisplayText from "./DisplayText.jsx";
@@ -118,7 +118,12 @@ const VerifyEmailCard = ({ style, compact = false }) => {
 
       <TextInput
         value={code}
-        onChangeText={(next) => setCode(next.replace(/\D/g, "").slice(0, CODE_LENGTH))}
+        onChangeText={(next) => {
+          const digits = next.replace(/\D/g, "").slice(0, CODE_LENGTH);
+          setCode(digits);
+          // The number pad has no return key, so close it once the code is in.
+          if (digits.length === CODE_LENGTH) Keyboard.dismiss();
+        }}
         keyboardType="number-pad"
         textContentType="oneTimeCode"
         autoComplete="one-time-code"
@@ -131,7 +136,7 @@ const VerifyEmailCard = ({ style, compact = false }) => {
       />
 
       {error ? (
-        <Text style={styles.error} accessibilityRole="alert">
+        <Text style={[styles.error, { color: theme.danger }]} accessibilityRole="alert">
           {messageFor(error)}
         </Text>
       ) : null}
@@ -263,7 +268,6 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
   error: {
-    color: colors.danger,
     fontSize: 13,
     marginTop: spacing.md,
   },

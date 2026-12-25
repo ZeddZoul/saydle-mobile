@@ -14,7 +14,8 @@ jest.mock("expo-router", () => ({
 // declaration in the file, so a closure reads it as undefined at import time.
 jest.mock("../../lib/purchases.js", () => ({
   purchasesAvailable: jest.fn(() => true),
-  configurePurchases: jest.fn(async () => ({ available: true })),
+  ensureConfigured: jest.fn(async () => ({ available: true })),
+  identifyUser: jest.fn(async () => ({ available: true })),
   getOffering: jest.fn(async () => ({ available: true, packages: [] })),
   purchasePackage: jest.fn(async () => ({ available: true, purchased: true })),
   restorePurchases: jest.fn(async () => ({ available: true, entitled: false })),
@@ -71,7 +72,19 @@ const renderBilling = (sub) =>
     </SafeAreaProvider>,
   );
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => {
+  jest.clearAllMocks();
+  // clearAllMocks resets calls and instances, NOT implementations: a
+  // mockResolvedValue set by one test silently governs every test after it, and
+  // the failure lands on whichever test happens to run next rather than on the
+  // one that caused it. Restoring the factory defaults makes order irrelevant.
+  mockPurchases.purchasesAvailable.mockReturnValue(true);
+  mockPurchases.ensureConfigured.mockResolvedValue({ available: true });
+  mockPurchases.identifyUser.mockResolvedValue({ available: true });
+  mockPurchases.getOffering.mockResolvedValue({ available: true, packages: [] });
+  mockPurchases.purchasePackage.mockResolvedValue({ available: true, purchased: true });
+  mockPurchases.restorePurchases.mockResolvedValue({ available: true, entitled: false });
+});
 
 /**
  * Managing a subscription, without RevenueCat's Customer Center.
@@ -172,6 +185,36 @@ describe("managing a subscription", () => {
     expect(await findByText(/you haven't been charged/i)).toBeTruthy();
   });
 
+  /**
+   * The regression that nearly shipped.
+   *
+   * Identity moved from `Purchases.configure()` — synchronous, local, cannot
+   * fail on a network — to `Purchases.logIn()`, a backend round-trip. For a
+   * while the result was discarded, so a rejected logIn left the SDK as its
+   * anonymous customer and the purchase went ahead anyway: the card is charged,
+   * the webhook receives `app_user_id: "$RCAnonymousID:…"`, `User.findById`
+   * finds nobody, and it answers 204. Paid, unentitled, nothing logged.
+   */
+  it("refuses to charge a card the SDK cannot attribute to the account", async () => {
+    mockPurchases.getOffering.mockResolvedValue({
+      available: true,
+      packages: [{ identifier: "monthly", product: { priceString: "$4.99" } }],
+    });
+    mockPurchases.identifyUser.mockResolvedValue({
+      available: false,
+      error: new Error("network"),
+    });
+
+    const { findByText } = await renderBilling(FREE);
+    await fireEvent.press(await findByText(/Subscribe now — \$4\.99/));
+
+    // The store is never reached, so there is nothing to refund and nothing
+    // stranded on an id we cannot resolve.
+    await waitFor(() => expect(mockPurchases.purchasePackage).not.toHaveBeenCalled());
+    // And it is said out loud, rather than leaving them on a dead button.
+    expect(await findByText(/you haven't been charged/i)).toBeTruthy();
+  });
+
   it("stays silent when someone simply declines", async () => {
     mockPurchases.getOffering.mockResolvedValue({
       available: true,
@@ -209,9 +252,7 @@ describe("managing a subscription", () => {
     });
 
     expect(await findByText(/Ended /i)).toBeTruthy();
-    // The status line, not the disclosure's "Renews automatically…", which
-    // describes the plan on offer rather than the account.
-    expect(queryByText(/Renews (?!automatically)/i)).toBeNull();
+    expect(queryByText(/Renews /i)).toBeNull();
   });
 
   it("does not claim a purchase on an account that has none", async () => {
@@ -287,87 +328,6 @@ describe("managing a subscription", () => {
       timeout: 15000,
     });
   }, 20000);
-
-  /**
-   * What the stores require next to a buy button: the length of each term,
-   * the price per term, that it renews, and where to cancel — plus the two
-   * documents. All of it derived from the offering, none of it typed here.
-   */
-  it("discloses the term, the renewal and the documents under the plans", async () => {
-    mockPurchases.getOffering.mockResolvedValue({
-      available: true,
-      packages: [
-        {
-          identifier: "annual",
-          packageType: "ANNUAL",
-          product: {
-            title: "Saydle Premium Yearly",
-            priceString: "$49.99",
-            subscriptionPeriod: "P1Y",
-          },
-        },
-        {
-          identifier: "monthly",
-          packageType: "MONTHLY",
-          product: {
-            title: "Saydle Premium Monthly",
-            priceString: "$9.99",
-            subscriptionPeriod: "P1M",
-          },
-        },
-      ],
-    });
-
-    const { findByTestId, findByText } = await renderBilling(FREE);
-
-    await findByTestId("subscription-disclosure");
-    expect(await findByText(/Saydle Premium Yearly · 1 year · \$49\.99 per year/)).toBeTruthy();
-    expect(
-      await findByText(/Saydle Premium Monthly · 1 month · \$9\.99 per month/),
-    ).toBeTruthy();
-    expect(
-      await findByText(/Renews automatically at the same price until cancelled/),
-    ).toBeTruthy();
-    expect(await findByTestId("legal-terms")).toBeTruthy();
-    expect(await findByTestId("legal-privacy")).toBeTruthy();
-  });
-
-  it("opens the documents from the disclosure", async () => {
-    const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(true);
-    mockPurchases.getOffering.mockResolvedValue({
-      available: true,
-      packages: [
-        { identifier: "monthly", packageType: "MONTHLY", product: { priceString: "$9.99" } },
-      ],
-    });
-
-    const { findByTestId } = await renderBilling(FREE);
-    await fireEvent.press(await findByTestId("legal-privacy"));
-
-    await waitFor(() => expect(openURL).toHaveBeenCalledWith(expect.stringMatching(/privacy/)));
-    openURL.mockRestore();
-  });
-
-  it("has no disclosure to make when there is nothing to buy", async () => {
-    mockPurchases.getOffering.mockResolvedValue({ available: true, packages: [] });
-    const { findByText, queryByTestId } = await renderBilling(FREE);
-
-    await findByText(/Written for you, not for everyone/i);
-    expect(queryByTestId("subscription-disclosure")).toBeNull();
-  });
-
-  it("names a promotional grant rather than calling it a trial", async () => {
-    const { findByText } = await renderBilling({
-      status: "active",
-      entitled: true,
-      verified: true,
-      source: "promotional",
-      expiresAt: new Date(Date.now() + 30 * 86400000).toISOString(),
-    });
-
-    await findByText(/Purchased via/i);
-    expect(await findByText("Promotional")).toBeTruthy();
-  });
 
   it("tells someone what to try when there is nothing to restore", async () => {
     mockPurchases.restorePurchases.mockResolvedValue({ available: true, entitled: false });

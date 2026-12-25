@@ -60,8 +60,8 @@ const DeletionPendingCard = ({ style }) => {
       testID="deletion-pending-card"
     >
       <View style={styles.header}>
-        <Ionicons name="alert-circle-outline" size={15} color={colors.danger} />
-        <Text style={styles.eyebrow}>{t("deletion.eyebrow")}</Text>
+        <Ionicons name="alert-circle-outline" size={15} color={theme.danger} />
+        <Text style={[styles.eyebrow, { color: theme.danger }]}>{t("deletion.eyebrow")}</Text>
       </View>
 
       <DisplayText style={[styles.title, { color: theme.ink }]}>
@@ -115,7 +115,6 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     letterSpacing: 0.6,
     textTransform: "uppercase",
-    color: colors.danger,
   },
   title: {
     fontSize: 19,

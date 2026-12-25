@@ -1,7 +1,7 @@
 import { Affirmation } from "../models/Affirmation.js";
 import { Saved } from "../models/Saved.js";
 import { isEntitled } from "../services/subscription.service.js";
-import { getLibrary, advanceCursor, warmLibrary } from "../services/library.service.js";
+import { getLibrary, advanceCursor, scheduleRefill } from "../services/library.service.js";
 import { REQUIRES_PREMIUM, PAGE_SIZE } from "../config/library.js";
 import { AppError } from "../utils/AppError.js";
 
@@ -21,7 +21,7 @@ function gate(user) {
   if (!REQUIRES_PREMIUM) return;
   if (isEntitled(user)) return;
 
-  throw AppError.forbidden("Saving lines to your shelf is part of Saydle premium.");
+  throw AppError.forbidden("Saving lines to your shelf is part of Saydle Premium.");
 }
 
 export async function list(req, res, next) {
@@ -102,15 +102,11 @@ export async function unsave(req, res, next) {
   }
 }
 
-/**
- * Used by the onboarding screen that covers the first batch's latency.
- *
- * 202 either way — the app is not waiting on the answer — but `started` is
- * honest: a batch that is still fresh is not written again.
- */
+/** Used by the onboarding screen that covers the first batch's latency. */
 export async function warm(req, res, next) {
   try {
-    res.status(202).json(await warmLibrary(req.user));
+    scheduleRefill(req.user);
+    res.status(202).json({ started: true });
   } catch (err) {
     next(err);
   }

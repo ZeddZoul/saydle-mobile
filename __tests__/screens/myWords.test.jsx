@@ -21,7 +21,7 @@ jest.mock("expo-router", () => ({
 
 const USER = { id: "u1", firstName: "Ada" };
 
-const entitled = { entitled: true, status: "active", verified: true };
+const entitled = { entitled: true, status: "active", verified: false };
 const unentitled = { entitled: false, status: "none", verified: false };
 
 function makeStore() {
@@ -85,7 +85,7 @@ describe("MyWords", () => {
 
     // Someone who came looking should learn what it is, not find an empty screen.
     await findByTestId("my-words-locked");
-    expect(await findByText(/part of Saydle premium/i)).toBeTruthy();
+    expect(await findByText(/part of Saydle Premium/i)).toBeTruthy();
   });
 
   it("does not ask the server for words it isn't allowed to show", async () => {
@@ -199,9 +199,9 @@ describe("MyWords", () => {
 });
 
 describe("MyWords — entitlement freshness", () => {
-  it("re-reads entitlement on focus, so a subscription started elsewhere unlocks it", async () => {
+  it("re-reads entitlement on focus, so a purchase made elsewhere unlocks it", async () => {
     // Caught on device: the tab screen stays mounted, so a mount-only fetch left
-    // the paywall showing after the subscription had already landed server-side.
+    // the paywall showing after the subscription had already started.
     const client = baseClient({ subscription: unentitled });
     const { findByTestId } = await renderMyWords(client);
 

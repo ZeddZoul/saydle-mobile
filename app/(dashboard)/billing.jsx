@@ -13,7 +13,6 @@ import GradientBackground from "../../components/GradientBackground.jsx";
 import FloatingHeader, { FLOATING_HEADER_INSET } from "../../components/FloatingHeader.jsx";
 import DisplayText from "../../components/DisplayText.jsx";
 import Button from "../../components/Button";
-import SubscriptionDisclosure from "../../components/SubscriptionDisclosure.jsx";
 import { useAppTheme } from "../../contexts/ThemeContext.jsx";
 import { useToast } from "../../contexts/ToastContext.jsx";
 import { useAuth } from "../../contexts/AuthContext.jsx";
@@ -77,10 +76,10 @@ const formatDate = (value) => {
  * The store, in words rather than in ours.
  *
  * `subscription.source` is a stored enum — `app_store`, `play_store`,
- * `promotional` (see server/src/models/User.js) — and it was being rendered
- * straight into the card, so the screen read "Purchased via app_store". Falls
- * back to the raw value rather than showing nothing, so a source we add
- * server-side later degrades to ugly instead of blank.
+ * `promotional` — and it was being rendered straight into the card, so it read
+ * "Purchased via app_store". Falls back to the raw value rather than showing
+ * nothing, so a source we add server-side later degrades to ugly instead of
+ * blank.
  */
 const sourceLabel = (t, source) => {
   const key = {
@@ -237,9 +236,8 @@ const Billing = () => {
                   theme={theme}
                 />
               ) : null}
-              {/* An unverified entitlement is one no store has confirmed yet —
-                  the webhook is still on its way, or the grant was ours
-                  (promotional). Worth saying, not worth alarm. */}
+              {/* An unverified entitlement is one no store has confirmed, so
+                  it was granted by hand. Worth saying, not worth alarm. */}
               {entitled && subscription?.verified === false ? (
                 <Row
                   label={t("billing.confirmed")}
@@ -265,9 +263,9 @@ const Billing = () => {
               ) : null}
             </View>
 
-            {/* Only a paying member has nothing to buy here. There is no
-                trial: a free reader scrolls the curated bank, and this is the
-                one way to the affirmations written for them. */}
+            {/* Only a paying member has nothing to buy here. The paywall is
+                hard: a free reader scrolls the curated bank, and this is the one
+                way to the affirmations written for them. */}
             {!entitled && (
               <View style={[styles.card, { backgroundColor: theme.surface }]}>
                 <DisplayText style={[styles.sectionTitle, { color: theme.ink }]}>
@@ -318,17 +316,9 @@ const Billing = () => {
                   </View>
                 )}
 
-                {/* The terms sit under the button, not above it: they are
-                    what you check before committing, not a headline. Period,
-                    price per period, renewal, and where to cancel — all read
-                    from the offering, and required by both stores. */}
-                <SubscriptionDisclosure
-                  packages={canPurchase ? packages : []}
-                  color={theme.sub}
-                  linkColor={theme.accent}
-                  style={styles.disclosure}
-                  onLinkError={() => toast.error(t("legal.openFailed"))}
-                />
+                {/* The price sits under the button, not above it: it is what
+                    you check before committing, not a headline. */}
+                <Text style={[styles.price, { color: theme.sub }]}>{t("paywall.price")}</Text>
 
                 {!canPurchase && (
                   <Text style={[styles.hint, { color: theme.sub }]}>
@@ -422,7 +412,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.lg,
   },
   sectionTitle: { ...type.sectionTitle, marginBottom: spacing.sm },
-  disclosure: { marginTop: spacing.md },
+  price: { ...type.body, fontSize: 12, textAlign: "center", marginTop: spacing.md },
   hint: { ...type.body, fontSize: 13, marginTop: spacing.xs },
   row: {
     flexDirection: "row",

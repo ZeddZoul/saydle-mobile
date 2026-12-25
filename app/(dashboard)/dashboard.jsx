@@ -6,14 +6,15 @@ import ProfileNudge from "../../components/ProfileNudge.jsx";
 import FloatingChrome from "../../components/FloatingChrome.jsx";
 import AffirmationFeed from "../../components/AffirmationFeed.jsx";
 import StreakToast from "../../components/StreakToast.jsx";
-import VerifyEmailCard from "../../components/VerifyEmailCard.jsx";
 import DeletionPendingCard from "../../components/DeletionPendingCard.jsx";
+import VerifyEmailCard from "../../components/VerifyEmailCard.jsx";
 import { useFeed } from "../../hooks/useFeed.js";
 import { useFavorites } from "../../hooks/useFavorites.js";
 import { useStreak } from "../../hooks/useStreak.js";
 import { useReminders } from "../../hooks/useReminders.js";
 import { useProfileNudge } from "../../hooks/useProfileNudge.js";
 import { useSubscription } from "../../hooks/useSubscription.js";
+import { useAuth } from "../../contexts/AuthContext.jsx";
 import { useAppTheme } from "../../contexts/ThemeContext.jsx";
 import { syncWidget } from "../../lib/widget.js";
 import { spacing } from "../../theme/tokens.js";
@@ -41,6 +42,7 @@ const Dashboard = () => {
   const { resync: resyncReminders } = useReminders();
   const nudge = useProfileNudge();
   const { theme } = useAppTheme();
+  const { deletion } = useAuth();
 
   const [showStreak, setShowStreak] = useState(false);
 
@@ -94,18 +96,22 @@ const Dashboard = () => {
               instead — still never covering the line, and still absent
               entirely until there is something to ask. */}
           <View style={styles.overlayCards} pointerEvents="box-none">
-            {/* First, because it is the one with a deadline. Signing in did
-                not cancel the deletion — this card is what does. */}
-            <DeletionPendingCard />
+            {/* Alone while it applies: an account about to be purged has one
+                question worth asking, and signing back in does not answer it. */}
+            {deletion.pending ? (
+              <DeletionPendingCard />
+            ) : (
+              <>
+                <VerifyEmailCard compact />
 
-            <VerifyEmailCard compact />
-
-            <ProfileNudge
-              suggestion={nudge.suggestion}
-              completeness={nudge.completeness}
-              onAnswer={nudge.answer}
-              onDismiss={nudge.dismiss}
-            />
+                <ProfileNudge
+                  suggestion={nudge.suggestion}
+                  completeness={nudge.completeness}
+                  onAnswer={nudge.answer}
+                  onDismiss={nudge.dismiss}
+                />
+              </>
+            )}
           </View>
         </>
       }

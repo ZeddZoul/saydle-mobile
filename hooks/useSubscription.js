@@ -1,29 +1,15 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState } from "react-native";
 import { useAuth } from "../contexts/AuthContext.jsx";
 import { NetworkError } from "../lib/errors.js";
+import { FAST_SETTLE, SLOW_SETTLE, pollUntil, signature } from "../lib/settle.js";
 import {
-  configurePurchases,
+  identifyUser,
   getOffering,
   purchasePackage,
   purchasesAvailable,
   restorePurchases,
 } from "../lib/purchases.js";
-
-/**
- * How long to keep asking after a purchase.
- *
- * FAST blocks the button (~9s, the common case). SLOW runs unawaited for
- * another ~55s because a real Test Store webhook was measured arriving 80
- * seconds after the sale. Both are bounded: entitlement is server-truth, so a
- * webhook that never comes is still corrected on the next foreground, whereas
- * polling forever would turn an outage into a request loop from every install.
- */
-const FAST_SETTLE = [0, 800, 1500, 2500, 4000];
-const SLOW_SETTLE = [6000, 9000, 12000, 12000, 16000];
-
-/** The fields a purchase moves. Compared before and after, never read alone. */
-const signature = (s) => `${s?.status}|${s?.expiresAt ?? ""}|${s?.verified}`;
 
 /**
  * Entitlement, and the ways to get it.
@@ -39,7 +25,7 @@ const signature = (s) => `${s?.status}|${s?.expiresAt ?? ""}|${s?.verified}`;
  * bank, which is exactly what a free reader gets anyway.
  */
 export function useSubscription() {
-  const { user, client } = useAuth();
+  const { user, client, refreshUser } = useAuth();
   const userId = user?.id;
 
   const [subscription, setSubscription] = useState(null);
@@ -49,12 +35,32 @@ export function useSubscription() {
 
   const canPurchase = purchasesAvailable();
 
+  // Held in a ref, not a dependency. `refreshUser` is rebuilt whenever `user`
+  // changes, so depending on it directly would hand `refresh` a new identity
+  // every time it synced and re-fire every effect that lists it.
+  const refreshUserRef = useRef(refreshUser);
+  refreshUserRef.current = refreshUser;
+
+  // Seeded from what the session already believes, so the first read can
+  // reconcile a cached "yes" against the server's answer.
+  const lastEntitled = useRef(user?.subscription?.entitled ?? null);
+
   const refresh = useCallback(async () => {
     if (!userId) return null;
 
     try {
       const { subscription: fresh } = await client.subscription();
       setSubscription(fresh);
+
+      // This endpoint does not touch the AuthContext user, and the route guard
+      // decides whether the app is reachable at all from exactly that. Without
+      // this a reader pays, the webhook lands up to eighty seconds later, and
+      // they stay held at the paywall until they force-quit the app.
+      if (fresh?.entitled !== lastEntitled.current) {
+        lastEntitled.current = fresh?.entitled ?? null;
+        refreshUserRef.current?.()?.catch?.(() => {});
+      }
+
       return fresh;
     } catch (err) {
       // Offline: entitlement is whatever we last heard. Locking someone out of
@@ -74,7 +80,7 @@ export function useSubscription() {
     (async () => {
       // RevenueCat is told our own user id, so its webhooks name an account we
       // can find. Anonymous ids change on reinstall.
-      await configurePurchases(userId);
+      await identifyUser(userId);
       if (cancelled) return;
 
       const offering = await getOffering();
@@ -118,8 +124,8 @@ export function useSubscription() {
    *
    * It waits for the subscription to *change*, not for any particular flag to
    * be true. Two earlier attempts got this wrong in the same way: `entitled` is
-   * already true for someone re-buying before a lapse, and `verified` is already
-   * true for anyone whose account has ever seen a webhook — `verifiedAt` is stamped
+   * already true for someone renewing, and `verified` is already true
+   * for anyone whose account has ever seen a webhook — `verifiedAt` is stamped
    * on every event including EXPIRATION. Both returned on the first read and
    * waited for nothing. A signature over the fields a purchase moves has no
    * such prior state to be confused by.
@@ -129,15 +135,8 @@ export function useSubscription() {
    * reasonable a priori — hence a fast blocking phase and a long quiet one.
    */
   const settle = useCallback(
-    async (before, delays) => {
-      for (const wait of delays) {
-        if (wait) await new Promise((resolve) => setTimeout(resolve, wait));
-        const fresh = await refresh();
-        if (signature(fresh) !== signature(before)) return fresh;
-      }
-
-      return null;
-    },
+    (before, delays) =>
+      pollUntil(refresh, (fresh) => signature(fresh) !== signature(before), delays),
     [refresh],
   );
 
@@ -145,6 +144,14 @@ export function useSubscription() {
     async (pkg) => {
       setBusy(true);
       try {
+        // Re-established per purchase rather than trusted from mount: `logIn`
+        // is a network call, the one at mount may have failed on a blip, and a
+        // purchase made while the SDK is still the anonymous customer reaches
+        // our webhook as `$RCAnonymousID:…` and grants nothing. Refusing is the
+        // honest outcome — the alternative is a charged card and no access.
+        const identity = await identifyUser(userId);
+        if (!identity.available) return { failed: true, error: identity.error };
+
         const result = await purchasePackage(pkg);
 
         // Cancelling is the most common outcome of showing a paywall, not a
@@ -171,7 +178,7 @@ export function useSubscription() {
     },
     // `subscription` matters: it is the before-state the signature compares
     // against, and reading a stale one would make every poll look like a change.
-    [settle, subscription],
+    [settle, subscription, userId],
   );
 
   const restore = useCallback(async () => {

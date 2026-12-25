@@ -3,53 +3,44 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import Onboarding from "../../app/onboarding.jsx";
 import { AuthProvider } from "../../contexts/AuthContext.jsx";
 import { ToastProvider } from "../../contexts/ToastContext.jsx";
-import { DEFAULT_REMINDER_WINDOW } from "../../lib/reminders.js";
+import { ONBOARDING_QUESTIONS as QUESTIONS } from "../../lib/onboardingQuestions.js";
 
-const mockReplace = jest.fn();
 jest.mock("expo-router", () => ({
-  useRouter: () => ({ replace: (...a) => mockReplace(...a), push: jest.fn() }),
-  useSegments: () => [],
-}));
-
-// Three steps instead of thirty-odd: the reminders step (the one that used to
-// persist nothing), then the account. What is under test is the controller
-// around the questions, not the questions.
-jest.mock("../../lib/onboardingQuestions.js", () => ({
-  ONBOARDING_QUESTIONS: [
-    {
-      key: "reminders",
-      kind: "reminders",
-      title: "Get a lift throughout the day",
-      cta: "Allow and save",
-      skippable: true,
-    },
-    {
-      key: "email",
-      kind: "text",
-      inputType: "email",
-      title: "Your email",
-      placeholder: "you@x",
-    },
-    {
-      key: "password",
-      kind: "text",
-      inputType: "password",
-      title: "Create a password",
-      placeholder: "At least 8 characters",
-    },
-  ],
-  questionFor: () => null,
+  useRouter: () => ({ replace: jest.requireMock("expo-router").__replace, push: jest.fn() }),
+  useFocusEffect: (cb) => require("react").useEffect(cb, [cb]),
+  useLocalSearchParams: () => ({}),
+  __replace: jest.fn(),
 }));
 
 jest.mock("../../lib/purchases.js", () => ({
-  purchasesAvailable: jest.fn(() => false),
-  configurePurchases: jest.fn(async () => ({ available: false })),
-  getOffering: jest.fn(async () => ({ available: false, packages: [] })),
-  purchasePackage: jest.fn(async () => ({ available: false })),
+  purchasesAvailable: jest.fn(() => true),
+  ensureConfigured: jest.fn(async () => ({ available: true })),
+  identifyUser: jest.fn(async () => ({ available: true })),
+  getOffering: jest.fn(async () => ({ available: true, packages: [] })),
+  purchasePackage: jest.fn(async () => ({ available: true, purchased: true })),
+  restorePurchases: jest.fn(async () => ({ available: true, entitled: false })),
+  monthlyEquivalent: jest.requireActual("../../lib/purchases.js").monthlyEquivalent,
 }));
-const mockPurchases = jest.requireMock("../../lib/purchases.js");
 
-const store = () => ({
+// The real ladder spends nine seconds on the fast phase, which is right on a
+// phone and pointless here. The delays are pinned in __tests__/lib/settle.test.js.
+jest.mock("../../lib/settle.js", () => ({
+  ...jest.requireActual("../../lib/settle.js"),
+  FAST_SETTLE: [0, 5, 5],
+}));
+
+const mockPurchases = jest.requireMock("../../lib/purchases.js");
+const mockRouter = jest.requireMock("expo-router");
+
+const USER = { id: "u1", firstName: "Ada", email: "ada@example.com" };
+
+const ANNUAL = {
+  identifier: "$rc_annual",
+  packageType: "ANNUAL",
+  product: { title: "Saydle Premium, Annual", priceString: "$49.99", price: 49.99 },
+};
+
+const makeStore = () => ({
   hasSession: jest.fn(async () => false),
   getAccessToken: jest.fn(async () => null),
   getRefreshToken: jest.fn(async () => null),
@@ -57,38 +48,53 @@ const store = () => ({
   clear: jest.fn(async () => {}),
 });
 
-const cache = () => ({
+const makeCache = () => ({
   loadUser: jest.fn(async () => null),
   saveUser: jest.fn(async () => {}),
   loadFeed: jest.fn(async () => null),
   saveFeed: jest.fn(async () => {}),
-  loadFavorites: jest.fn(async () => null),
+  loadFavorites: jest.fn(async () => []),
   saveFavorites: jest.fn(async () => {}),
   loadOutbox: jest.fn(async () => []),
   saveOutbox: jest.fn(async () => {}),
   clear: jest.fn(async () => {}),
 });
 
-const makeClient = () => ({
-  me: jest.fn(async () => ({ user: { id: "u1" } })),
-  register: jest.fn(async () => ({
-    user: { id: "u1", firstName: "Friend" },
-    accessToken: "a1",
-    refreshToken: "r1",
-  })),
-  updatePreferences: jest.fn(async (patch) => ({ preferences: patch })),
-  updateProfile: jest.fn(async () => ({})),
-});
+/** `entitledAfter` is how many reads pass before the webhook is said to have landed. */
+const makeClient = ({ entitledAfter = 1 } = {}) => {
+  let reads = 0;
+
+  return {
+    register: jest.fn(async () => ({
+      user: USER,
+      accessToken: "a1",
+      refreshToken: "r1",
+    })),
+    me: jest.fn(async () => ({ user: USER })),
+    subscription: jest.fn(async () => {
+      const entitled = reads++ >= entitledAfter;
+      return {
+        subscription: { status: entitled ? "active" : "none", entitled, verified: entitled },
+      };
+    }),
+    updateProfile: jest.fn(async () => ({})),
+    updatePreferences: jest.fn(async () => ({ user: USER })),
+    favorites: jest.fn(async () => ({ favorites: [] })),
+  };
+};
+
+/** The funnel walk takes most of waitFor's default second on its own. */
+const SETTLED = { timeout: 5000 };
 
 const metrics = {
   frame: { x: 0, y: 0, width: 390, height: 844 },
   insets: { top: 47, left: 0, right: 0, bottom: 34 },
 };
 
-const renderFlow = (client = makeClient()) =>
+const renderOnboarding = (client) =>
   render(
     <SafeAreaProvider initialMetrics={metrics}>
-      <AuthProvider store={store()} cache={cache()} client={client}>
+      <AuthProvider store={makeStore()} cache={makeCache()} client={client}>
         <ToastProvider>
           <Onboarding />
         </ToastProvider>
@@ -96,135 +102,167 @@ const renderFlow = (client = makeClient()) =>
     </SafeAreaProvider>,
   );
 
-/** Walks from the first step to the paywall. */
-const reachPaywall = async (view, { skipReminders = false } = {}) => {
-  if (skipReminders) await fireEvent.press(await view.findByText("Skip"));
-  else await fireEvent.press(await view.findByText("Allow and save"));
+/**
+ * Walks the questionnaire to the paywall.
+ *
+ * Driven off whatever step is actually on screen rather than off the question
+ * list, because several questions only appear depending on an earlier answer
+ * (`showIf`), so marching down the list walks into steps that were never
+ * rendered. None of the answers matter here: this is about what happens once
+ * the store answers.
+ */
+const reachPaywall = async (view) => {
+  for (let step = 0; step < QUESTIONS.length + 5; step += 1) {
+    const paywall = view.queryByText(/Saydle Premium, Annual/);
+    if (paywall) return paywall;
 
-  await fireEvent.changeText(await view.findByLabelText("Your email"), "ada@example.com");
-  await fireEvent.press(await view.findByText("Continue"));
+    // Skippable steps are the cheapest route through, and a skip is a real
+    // answer as far as the flow is concerned.
+    const skip = view.queryByText("Skip");
+    if (skip) {
+      await fireEvent.press(skip);
+      continue;
+    }
 
-  await fireEvent.changeText(await view.findByLabelText("Create a password"), "longenough");
-  await fireEvent.press(await view.findByText("Continue"));
+    const question = QUESTIONS.find((q) => view.queryByText(q.title));
+    if (!question) break;
 
-  return view.findByTestId("paywall-free");
+    if (question.kind === "text") {
+      const value =
+        question.inputType === "email"
+          ? "ada@example.com"
+          : question.inputType === "password"
+            ? "a-long-enough-password"
+            : "Ada";
+
+      await fireEvent.changeText(view.getByLabelText(question.title), value);
+    } else if (question.kind === "single") {
+      // Selecting advances on a timer of its own; there is no Continue here.
+      await fireEvent.press(view.getByText(question.options[0].label));
+      await waitFor(() => expect(view.queryByText(question.title)).toBeNull());
+      continue;
+    } else if (question.kind === "multi") {
+      await fireEvent.press(view.getByText(question.options[0].label));
+    }
+
+    await fireEvent.press(view.getByText(question.cta ?? "Continue"));
+  }
+
+  return view.queryByText(/Saydle Premium, Annual/);
 };
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockPurchases.purchasesAvailable.mockReturnValue(false);
-  mockPurchases.getOffering.mockResolvedValue({ available: false, packages: [] });
+  mockRouter.__replace.mockReset();
+  mockPurchases.purchasesAvailable.mockReturnValue(true);
+  mockPurchases.ensureConfigured.mockResolvedValue({ available: true });
+  mockPurchases.identifyUser.mockResolvedValue({ available: true });
+  mockPurchases.getOffering.mockResolvedValue({ available: true, packages: [ANNUAL] });
+  mockPurchases.purchasePackage.mockResolvedValue({ available: true, purchased: true });
 });
 
-describe("the sign-up flow", () => {
-  it("creates the account on the free plan, from the paywall", async () => {
+/**
+ * The end of the funnel, which is also where the account is created and the
+ * money changes hands.
+ *
+ * None of this had a test. That is how it shipped navigating to /dashboard the
+ * instant StoreKit returned, with the route guard bouncing the buyer back to
+ * the paywall they had just paid to get past.
+ */
+describe("finishing onboarding", () => {
+  it("reaches a paywall that offers the store's own price", async () => {
+    const view = await renderOnboarding(makeClient());
+
+    expect(await reachPaywall(view)).toBeTruthy();
+  });
+
+  it("creates the account and buys, in that order", async () => {
     const client = makeClient();
-    const view = await renderFlow(client);
+    const view = await renderOnboarding(client);
 
     await fireEvent.press(await reachPaywall(view));
 
-    await waitFor(() =>
-      expect(client.register).toHaveBeenCalledWith(
-        expect.objectContaining({ email: "ada@example.com", password: "longenough" }),
-      ),
+    await waitFor(() => expect(mockPurchases.purchasePackage).toHaveBeenCalled(), SETTLED);
+    // RevenueCat has to know our id before the card is charged, or the webhook
+    // arrives as `$RCAnonymousID:…` and grants nobody anything.
+    expect(client.register).toHaveBeenCalled();
+    expect(mockPurchases.identifyUser).toHaveBeenCalledWith(USER.id);
+  });
+
+  it("opens the app once the server confirms the purchase", async () => {
+    const view = await renderOnboarding(makeClient({ entitledAfter: 1 }));
+
+    await fireEvent.press(await reachPaywall(view));
+
+    await waitFor(
+      () => expect(mockRouter.__replace).toHaveBeenCalledWith("/dashboard"),
+      SETTLED,
     );
-    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/dashboard"));
-    // Nothing was bought and nothing pretended to be.
+  });
+
+  it("waits for the server rather than the store", async () => {
+    const client = makeClient({ entitledAfter: 2 });
+    const view = await renderOnboarding(client);
+
+    await fireEvent.press(await reachPaywall(view));
+
+    await waitFor(
+      () => expect(mockRouter.__replace).toHaveBeenCalledWith("/dashboard"),
+      SETTLED,
+    );
+    // More than one read means it did not believe the first answer, which is
+    // the one taken before the webhook could possibly have landed.
+    expect(client.subscription.mock.calls.length).toBeGreaterThan(1);
+  });
+
+  it("hands a slow webhook to the locked screen instead of holding a spinner", async () => {
+    // A webhook was measured at eighty seconds. Nobody watches a spinner for
+    // that, so the screen says the payment landed and keeps asking there.
+    const view = await renderOnboarding(makeClient({ entitledAfter: 99 }));
+
+    await fireEvent.press(await reachPaywall(view));
+
+    await waitFor(
+      () => expect(mockRouter.__replace).toHaveBeenCalledWith("/locked?settling=1"),
+      SETTLED,
+    );
+  });
+
+  it("sends someone who declined to the paywall, not through the dashboard", async () => {
+    mockPurchases.purchasePackage.mockResolvedValue({
+      available: true,
+      purchased: false,
+      cancelled: true,
+    });
+
+    const view = await renderOnboarding(makeClient());
+
+    await fireEvent.press(await reachPaywall(view));
+
+    await waitFor(() => expect(mockRouter.__replace).toHaveBeenCalledWith("/locked"), SETTLED);
+    expect(mockRouter.__replace).not.toHaveBeenCalledWith("/dashboard");
+  });
+
+  it("does not charge a card the SDK cannot attribute to the account", async () => {
+    mockPurchases.identifyUser.mockResolvedValue({
+      available: false,
+      error: new Error("network"),
+    });
+
+    const view = await renderOnboarding(makeClient());
+
+    await fireEvent.press(await reachPaywall(view));
+
+    await waitFor(() => expect(mockRouter.__replace).toHaveBeenCalledWith("/locked"), SETTLED);
     expect(mockPurchases.purchasePackage).not.toHaveBeenCalled();
   });
 
-  it("persists the reminder window the step showed", async () => {
-    const client = makeClient();
-    const view = await renderFlow(client);
-
-    await fireEvent.press(await reachPaywall(view));
-
-    // "Allow and save" with the slider untouched used to save nothing at all.
-    await waitFor(() =>
-      expect(client.updatePreferences).toHaveBeenCalledWith(
-        expect.objectContaining({
-          reminders: expect.objectContaining({ ...DEFAULT_REMINDER_WINDOW, enabled: true }),
-        }),
-      ),
-    );
-  });
-
-  it("saves no reminders when the step was skipped", async () => {
-    const client = makeClient();
-    const view = await renderFlow(client);
-
-    await fireEvent.press(await reachPaywall(view, { skipReminders: true }));
-
-    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/dashboard"));
-    const sent = client.updatePreferences.mock.calls.map(([patch]) => patch);
-    expect(sent.some((patch) => patch.reminders)).toBe(false);
-  });
-
-  it("goes back from the paywall to the last question", async () => {
-    const view = await renderFlow();
-
+  it("offers a way out to someone who already subscribes", async () => {
+    const view = await renderOnboarding(makeClient());
     await reachPaywall(view);
-    await fireEvent.press(await view.findByTestId("paywall-back"));
 
-    // The password step, with the answer still in it.
-    expect((await view.findByLabelText("Create a password")).props.value).toBe("longenough");
-  });
+    await fireEvent.press(await view.findByTestId("paywall-signin"));
 
-  it("sends Restore purchases to sign-in, since there is no account to restore onto", async () => {
-    const view = await renderFlow();
-
-    await reachPaywall(view);
-    await fireEvent.press(await view.findByTestId("paywall-restore"));
-
-    expect(mockReplace).toHaveBeenCalledWith({ pathname: "/login", params: { restore: "1" } });
-  });
-
-  it("offers a retry when the store answered with no plans", async () => {
-    mockPurchases.purchasesAvailable.mockReturnValue(true);
-    mockPurchases.getOffering.mockResolvedValue({ available: true, packages: [] });
-    const view = await renderFlow();
-
-    await reachPaywall(view);
-    await view.findByTestId("paywall-plans-failed");
-
-    mockPurchases.getOffering.mockResolvedValue({
-      available: true,
-      packages: [
-        { identifier: "monthly", packageType: "MONTHLY", product: { priceString: "$9.99" } },
-      ],
-    });
-    await fireEvent.press(await view.findByText("Try again"));
-
-    expect(await view.findByTestId("paywall-plan-monthly")).toBeTruthy();
-    expect(mockPurchases.getOffering).toHaveBeenCalledTimes(2);
-  });
-
-  it("buys the plan that was tapped, after the account exists", async () => {
-    mockPurchases.purchasesAvailable.mockReturnValue(true);
-    const monthly = {
-      identifier: "monthly",
-      packageType: "MONTHLY",
-      product: { priceString: "$9.99" },
-    };
-    const annual = {
-      identifier: "annual",
-      packageType: "ANNUAL",
-      product: { priceString: "$49.99" },
-    };
-    mockPurchases.getOffering.mockResolvedValue({
-      available: true,
-      packages: [annual, monthly],
-    });
-    mockPurchases.configurePurchases.mockResolvedValue({ available: true });
-    mockPurchases.purchasePackage.mockResolvedValue({ available: true, purchased: true });
-    const client = makeClient();
-    const view = await renderFlow(client);
-
-    await reachPaywall(view);
-    await fireEvent.press(await view.findByTestId("paywall-plan-monthly"));
-
-    await waitFor(() => expect(mockPurchases.purchasePackage).toHaveBeenCalledWith(monthly));
-    expect(client.register).toHaveBeenCalled();
-    expect(mockPurchases.configurePurchases).toHaveBeenCalledWith("u1");
+    expect(mockRouter.__replace).toHaveBeenCalledWith("/login");
   });
 });

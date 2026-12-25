@@ -1,3 +1,19 @@
+diff --git a/plugin/build/android/withAndroidWidgets.js b/plugin/build/android/withAndroidWidgets.js
+index 64a0911a3676039149cf44f9f7daa3ae5511013b..048504e904fc953e24fa35db0b99736c8bd2110f 100644
+--- a/plugin/build/android/withAndroidWidgets.js
++++ b/plugin/build/android/withAndroidWidgets.js
+@@ -19,7 +19,10 @@ function getDefaultedOptions(options) {
+ }
+ const withAndroidWidgets = (config, userOptions) => {
+     const options = getDefaultedOptions(userOptions);
+-    config = (0, withModule_1.withModule)(config, options);
++    // PATCHED (saydle): upstream also writes a copy of ExpoWidgetsModule.kt into
++    // the app, under the same package as the one this library already compiles.
++    // Expo autolinks the library's, so the copy adds nothing, and release builds
++    // fail merging dex files: "ExpoWidgetsModule is defined multiple times".
+     config = (0, withWidgetManifest_1.withWidgetManifest)(config, options);
+     const sdkVersion = parseInt(config.sdkVersion?.split('.')[0] || '0', 10);
+     if (sdkVersion <= 52) {
 diff --git a/plugin/build/ios/withPodfile.js b/plugin/build/ios/withPodfile.js
 index e39bf98439ad763668d7e31dfc70e2ab2b600352..d5e74aac88155063ccf96eb33b8d62826d0084da 100644
 --- a/plugin/build/ios/withPodfile.js

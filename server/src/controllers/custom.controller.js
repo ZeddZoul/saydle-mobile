@@ -1,6 +1,5 @@
 import { Affirmation } from "../models/Affirmation.js";
 import { FeedEntry } from "../models/FeedEntry.js";
-import { Category } from "../models/Category.js";
 import { AppError } from "../utils/AppError.js";
 import { isEntitled } from "../services/subscription.service.js";
 import { focusNeedsCare } from "../services/moderation.service.js";
@@ -24,7 +23,7 @@ export const MAX_CUSTOM = 100;
  */
 function requirePremium(user) {
   if (!isEntitled(user)) {
-    throw AppError.forbidden("Writing your own affirmations is part of Saydle premium.");
+    throw AppError.forbidden("Writing your own affirmations is part of Saydle Premium.");
   }
 }
 
@@ -55,18 +54,6 @@ export async function createCustom(req, res, next) {
       );
     }
 
-    // A slug the app did not get from /api/categories is a typo or a probe.
-    // Either way it must not become a value the feed later groups on.
-    const categorySlug = req.body.categorySlug ?? "general";
-    if (
-      req.body.categorySlug &&
-      !(await Category.exists({ slug: categorySlug, isActive: true }))
-    ) {
-      throw AppError.badRequest("That category does not exist.", {
-        categorySlug: "Pick one of the listed categories.",
-      });
-    }
-
     const count = await Affirmation.countDocuments({
       user: req.user._id,
       source: "custom",
@@ -79,7 +66,7 @@ export async function createCustom(req, res, next) {
     const affirmation = await Affirmation.create({
       text,
       textKey: text.toLowerCase(),
-      categorySlug,
+      categorySlug: req.body.categorySlug ?? "general",
       source: "custom",
       user: req.user._id,
       locale,

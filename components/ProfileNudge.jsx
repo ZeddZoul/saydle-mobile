@@ -54,7 +54,9 @@ const ProfileNudge = ({ suggestion, completeness, onAnswer, onDismiss, style }) 
       toValue: 1,
       duration: 520,
       easing: Easing.out(Easing.cubic),
-      useNativeDriver: true,
+      // JS-driven so focusing the field mid-fade can't strand the card at the
+      // starting opacity. See OnboardingStep.
+      useNativeDriver: false,
     }).start();
   }, [suggestion?.key, enter]);
 
@@ -135,6 +137,8 @@ const ProfileNudge = ({ suggestion, completeness, onAnswer, onDismiss, style }) 
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           multiline
+          submitBehavior="blurAndSubmit"
+          returnKeyType="done"
           maxLength={TEXT_MAX}
           editable={!saving}
           placeholder={tf(`${qk}.placeholder`, question?.placeholder ?? t("nudge.placeholder"))}
@@ -178,7 +182,7 @@ const ProfileNudge = ({ suggestion, completeness, onAnswer, onDismiss, style }) 
       )}
 
       {error ? (
-        <Text style={styles.error} accessibilityRole="alert">
+        <Text style={[styles.error, { color: theme.danger }]} accessibilityRole="alert">
           {messageFor(error)}
         </Text>
       ) : null}
@@ -319,7 +323,6 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   error: {
-    color: colors.danger,
     fontSize: 13,
     marginTop: spacing.md,
   },

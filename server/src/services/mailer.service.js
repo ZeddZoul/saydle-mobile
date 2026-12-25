@@ -1,6 +1,6 @@
 import { env, isProduction, isTest } from "../config/env.js";
 import { logger } from "../lib/logger.js";
-import { emailFingerprint } from "../lib/pii.js";
+import { buildEmail } from "./emailTemplate.js";
 
 /**
  * Outbound email.
@@ -14,12 +14,11 @@ import { emailFingerprint } from "../lib/pii.js";
  * not turn into a 500 on a reset request, and must never leak whether an
  * address exists.
  */
-async function deliver({ to, subject, text }) {
+async function deliver({ to, subject, text, html }) {
   if (!env.RESEND_API_KEY) {
-    // Never the body: it carries a reset or verification code, and a code in
-    // a log line is a code in whatever keeps the logs. Production refuses to
-    // boot without a key, so this only ever runs on a laptop.
-    logger.warn({ to: emailFingerprint(to), subject }, "email not configured — not sent");
+    // The one place a reset code is legible. Fine locally, and impossible in
+    // production because a missing key there is a boot-time failure.
+    logger.warn({ to, subject, text }, "email not configured — logging instead");
     return { delivered: false, reason: "not_configured" };
   }
 
@@ -29,7 +28,9 @@ async function deliver({ to, subject, text }) {
       authorization: `Bearer ${env.RESEND_API_KEY}`,
       "content-type": "application/json",
     },
-    body: JSON.stringify({ from: env.MAIL_FROM, to, subject, text }),
+    // Both parts, always. text/plain is what screen readers and spam
+    // filters read, and an HTML-only message scores worse for lacking it.
+    body: JSON.stringify({ from: env.MAIL_FROM, to, subject, text, ...(html ? { html } : {}) }),
   });
 
   if (!response.ok) {
@@ -46,49 +47,57 @@ export async function sendMail(message) {
   try {
     return await deliver(message);
   } catch (err) {
-    logger.error({ err, to: emailFingerprint(message.to) }, "email delivery failed");
+    logger.error({ err, to: message.to }, "email delivery failed");
     return { delivered: false, reason: "error" };
   }
 }
 
-export function sendPasswordResetCode({ to, firstName, code }) {
-  const greeting = firstName ? `Hi ${firstName},` : "Hi,";
+const greet = (firstName) => (firstName ? `Hi ${firstName},` : "Hi,");
 
+export function sendPasswordResetCode({ to, firstName, code }) {
   return sendMail({
     to,
     subject: "Your Saydle reset code",
-    text: [
-      greeting,
-      "",
-      `Your password reset code is ${code}`,
-      "",
-      "It expires in 15 minutes and can only be used once.",
-      "If you didn't ask to reset your password, you can ignore this email —",
-      "nothing has changed.",
-      "",
-      "— Saydle",
-    ].join("\n"),
+    ...buildEmail({
+      preheader: "Your code expires in 15 minutes.",
+      greeting: greet(firstName),
+      code,
+      codeCaption: "Password reset code",
+      paragraphs: [
+        "It expires in 15 minutes and can only be used once.",
+        "If you didn't ask to reset your password, ignore this email. Nothing has changed.",
+      ],
+    }),
   });
 }
 
 export function sendEmailVerificationCode({ to, firstName, code }) {
-  const greeting = firstName ? `Hi ${firstName},` : "Hi,";
-
   return sendMail({
     to,
     subject: "Confirm your email for Saydle",
-    text: [
-      greeting,
-      "",
-      `Your confirmation code is ${code}`,
-      "",
-      "It's good for 24 hours. Confirming your email is what lets us help you",
-      "back in if you ever forget your password.",
-      "",
-      "If you didn't create a Saydle account, you can ignore this email.",
-      "",
-      "— Saydle",
-    ].join("\n"),
+    ...buildEmail({
+      preheader: "Your confirmation code is good for 24 hours.",
+      greeting: greet(firstName),
+      code,
+      codeCaption: "Confirmation code",
+      paragraphs: [
+        "It's good for 24 hours. Confirming your email is what lets us help you back in if you ever forget your password.",
+        "If you didn't create a Saydle account, you can ignore this email.",
+      ],
+    }),
+  });
+}
+
+/** To us, not to a reader. Carries the line and never who reported it. */
+export function sendLineReport({ id, text, source }) {
+  return sendMail({
+    to: env.SUPPORT_EMAIL,
+    subject: "A Saydle line was reported",
+    ...buildEmail({
+      preheader: "A reader flagged an affirmation.",
+      greeting: "Hi,",
+      paragraphs: ["A reader reported this line:", text, `Source: ${source}. Line id: ${id}.`],
+    }),
   });
 }
 

@@ -13,17 +13,13 @@
     "startAt": "Desde",
     "endAt": "Hasta",
     "streakCaption": "Crea una racha, un día a la vez",
-    "notificationPreview": "Saydle · ahora",
-    "benefitFocus": "Mantener el rumbo hacia lo que estás construyendo",
-    "benefitReframe": "Atrapar un pensamiento duro y darle la vuelta",
-    "benefitGentle": "Ser un poco más amable contigo cada día",
-    "sampleLine": "Puedo empezar aunque aún no me sienta a punto."
+    "notificationPreview": "Saydle · ahora"
   },
   "landing": {
     "tagline": "Afirmaciones diarias, hechas para ti.",
+    "proof": "Una afirmación nueva cada mañana, escrita para tu momento.",
     "getStarted": "Empezar",
-    "haveAccount": "Ya tengo una cuenta",
-    "blurb": "Una afirmación al día, gratis. Premium escribe las tuyas a partir de lo que nos cuentas y te las lee en voz alta."
+    "haveAccount": "Ya tengo una cuenta"
   },
   "auth": {
     "welcomeBack": "Hola de nuevo",
@@ -47,8 +43,7 @@
     "newPasswordPlaceholder": "Mínimo 8 caracteres",
     "resetSubmit": "Guardar contraseña",
     "resetDone": "Contraseña cambiada. Entra con la nueva.",
-    "backToLogin": "Volver a entrar",
-    "restoreHint": "Primero inicia sesión. Después abre Perfil → Suscripción y toca Restaurar compras."
+    "backToLogin": "Volver a entrar"
   },
   "validation": {
     "emailRequired": "El correo es obligatorio.",
@@ -61,11 +56,10 @@
   "today": {
     "greeting": "Hola, {{name}}",
     "greetingAnonymous": "Hola",
-    "empty": "Todavía no hay nada para hoy. Vuelve en un momento.",
+    "empty": "Todavía no hay nada para hoy. Desliza hacia abajo para actualizar.",
     "share": "Compartir esta afirmación",
     "save": "Guardar en favoritos",
-    "unsave": "Quitar de favoritos",
-    "favorite": "Marcar esta afirmación como favorita"
+    "unsave": "Quitar de favoritos"
   },
   "favorites": {
     "title": "Favoritos",
@@ -116,7 +110,9 @@
     "personalizationLocked": "A estas alturas Saydle te conoce bastante bien: en qué estás trabajando, el tono que te va, cómo has estado.",
     "personalizationLockedGap": "Nada de eso llega todavía a tus afirmaciones.",
     "personalizationCta": "Deja que Saydle escriba las tuyas",
-    "personalizationUnlocked": "Saydle usa todo esto. Cada afirmación que lees está escrita a partir de ello."
+    "personalizationUnlocked": "Saydle usa todo esto. Cada afirmación que lees está escrita a partir de ello.",
+    "ai": "Afirmaciones escritas con IA",
+    "aiHint": "Si está activado, un servicio externo de IA escribe tus afirmaciones a partir de tu nombre y tus respuestas, y otro las lee en voz alta. Si está desactivado, no se envía nada nuevo al servicio de escritura, y las frases que escribiste tú no se envían al servicio de voz."
   },
   "offline": {
     "banner": "Sin conexión: mostrando tus afirmaciones guardadas"
@@ -129,14 +125,17 @@
   "paywall": {
     "title": "Saydle ha creado un espacio seguro para ti",
     "subtitle": "Hecho a partir de todo lo que compartiste.",
-    "perk1": "Afirmaciones escritas a partir de tus respuestas",
-    "perk2": "La práctica leída en voz alta con una voz real",
-    "perk3": "Tus propias palabras, guardadas",
+    "perk1": "Una frase nueva cada mañana, escrita a partir de tus respuestas y no elegida de una lista.",
+    "perk2": "Una sesión de escucha que te la lee, con la voz que elijas.",
+    "perk3": "Todo lo que guardas en un mismo sitio: tus favoritas, tus propias palabras, tu racha.",
+    "price": "Cancela cuando quieras.",
+    "renewal": "Tu suscripción se renueva automáticamente al mismo precio cada periodo. El pago se carga a tu cuenta de la tienda al confirmar, y puedes desactivar la renovación automática hasta 24 horas antes de que termine el periodo.",
     "subscribe": "Suscribirme",
+    "haveAccount": "¿Ya estás suscrito? Inicia sesión",
     "creating": "Creando afirmaciones solo para ti…",
     "perMonth": "Son {{price}} al mes.",
-    "continueFree": "Continuar con el plan gratuito",
-    "plansFailed": "No se pudieron cargar los planes."
+    "confirming": "Confirmando tu suscripción…",
+    "settling": "Pago recibido. Todavía lo estamos confirmando con la tienda; esta página se abrirá en cuanto llegue."
   },
   "nudge": {
     "eyebrow": "Hazlo más tuyo",
@@ -160,8 +159,7 @@
   "questions": {
     "callName": {
       "title": "¿Cómo quieres que te llamemos?",
-      "subtitle": "Tu nombre aparecerá en tus afirmaciones.",
-      "placeholder": "Tu nombre"
+      "subtitle": "Tu nombre aparecerá en tus afirmaciones."
     },
     "ageBand": {
       "title": "¿Cuántos años tienes?",
@@ -297,12 +295,7 @@
     },
     "religion": {
       "title": "¿La fe o la espiritualidad marcan tu forma de ver la vida?",
-      "subtitle": "Adaptamos el lenguaje, nunca damos nada por hecho.",
-      "options": {
-        "yes": "Sí",
-        "spiritual": "Espiritual, no religioso",
-        "no": "No"
-      }
+      "subtitle": "Adaptamos el lenguaje, nunca damos nada por hecho."
     },
     "goal": {
       "title": "¿Hacia qué estás caminando ahora mismo?",
@@ -314,148 +307,10 @@
       "subtitle": "No hace falta contarlo todo.",
       "placeholder": "Todo lo que quieras contar, o muy poco"
     },
-    "beliefs": {
-      "title": "¿Cuál de estas se acerca más a tus creencias?",
-      "subtitle": "Solo para ajustar el lenguaje; puedes omitirlo.",
-      "options": {
-        "christianity": "Cristianismo",
-        "judaism": "Judaísmo",
-        "islam": "Islam",
-        "hinduism": "Hinduismo",
-        "buddhism": "Budismo",
-        "other": "Otra cosa"
-      }
-    },
-    "beliefsOther": {
-      "title": "¿Quieres contarme?",
-      "subtitle": "Como tú describirías tus creencias, solo si te apetece.",
-      "placeholder": "Todo lo que quieras contar, o muy poco"
-    },
-    "zodiac": {
-      "title": "¿Cuál es tu signo?",
-      "subtitle": "Un toque más de color para tus afirmaciones.",
-      "options": {
-        "aries": "Aries",
-        "taurus": "Tauro",
-        "gemini": "Géminis",
-        "cancer": "Cáncer",
-        "leo": "Leo",
-        "virgo": "Virgo",
-        "libra": "Libra",
-        "scorpio": "Escorpio",
-        "sagittarius": "Sagitario",
-        "capricorn": "Capricornio",
-        "aquarius": "Acuario",
-        "pisces": "Piscis"
-      }
-    },
-    "info_what": {
-      "title": "Las afirmaciones son frases cortas que te dices a ti mismo",
-      "subtitle": "Lee unas cuantas cada día y, con el tiempo, esa voz más amable empieza a sentirse tuya."
-    },
-    "affirmationFamiliarity": {
-      "title": "¿Qué tan familiarizado estás con las afirmaciones?",
-      "subtitle": "Ajustaremos la experiencia a tu nivel.",
-      "options": {
-        "new": "Es nuevo para mí",
-        "occasional": "Las he usado alguna vez",
-        "regular": "Las uso con regularidad"
-      }
-    },
-    "tone": {
-      "title": "¿Cómo te gusta que te hablen?",
-      "subtitle": "Esto define la voz de tus afirmaciones.",
-      "options": {
-        "gentle": "Con suavidad y calma",
-        "grounded": "Con calidez y los pies en la tierra",
-        "energetic": "Directo y motivador"
-      }
-    },
-    "targetFeelings": {
-      "title": "¿De qué quieres sentir más?",
-      "subtitle": "Elige los sentimientos que buscas.",
-      "options": {
-        "calm": "Calma",
-        "confident": "Confianza",
-        "grateful": "Gratitud",
-        "hopeful": "Esperanza",
-        "strong": "Fuerza",
-        "worthy": "Valía",
-        "focused": "Enfoque",
-        "at-peace": "Paz"
-      }
-    },
-    "mentalHealthPractices": {
-      "title": "¿Qué ya te ayuda a cuidar tu bienestar?",
-      "subtitle": "Para que las afirmaciones acompañen, no sustituyan.",
-      "options": {
-        "support": "El apoyo de otras personas",
-        "exercise": "Ejercicio y alimentación",
-        "therapy": "Terapia",
-        "journaling": "Escribir un diario",
-        "nature": "Pasar tiempo en la naturaleza",
-        "meditation": "Meditación"
-      }
-    },
-    "selfCareBarriers": {
-      "title": "¿Qué suele interponerse en tu autocuidado?",
-      "subtitle": "Ponerle nombre nos ayuda a ayudarte a sortearlo.",
-      "options": {
-        "lose-momentum": "Pierdo el impulso o se me olvida",
-        "no-immediate-effect": "No veo un efecto inmediato",
-        "none": "Nada: lo hago cada día",
-        "havent-found": "No he encontrado lo que me funciona",
-        "dont-know-start": "No sé por dónde empezar",
-        "overwhelmed": "Me agobio y lo dejo"
-      }
-    },
-    "habitHelpers": {
-      "title": "¿Qué te ayudaría a convertirlo en un hábito diario?",
-      "subtitle": "Puedes elegir más de una.",
-      "options": {
-        "reminders": "Recibir recordatorios",
-        "progress": "Ver mi progreso",
-        "widget": "Un widget en la pantalla de inicio",
-        "guided-practice": "Una práctica guiada",
-        "unsure": "Aún no lo sé"
-      }
-    },
-    "dailyGoalMinutes": {
-      "title": "¿Cuánto tiempo le vas a dedicar?",
-      "subtitle": "Puedes cambiarlo más adelante.",
-      "options": {
-        "1": "1 minuto al día",
-        "3": "3 minutos al día",
-        "10": "10 minutos al día"
-      }
-    },
-    "benefits": {
-      "title": "Lo que hace una práctica diaria",
-      "subtitle": "Unos minutos, casi todos los días, bastan para cambiar cómo te hablas.",
-      "cta": "Entendido"
-    },
-    "reminders": {
-      "title": "Recibe un impulso a lo largo del día",
-      "subtitle": "Tu afirmación llega sin hacer ruido, incluso sin conexión.",
-      "cta": "Permitir y guardar"
-    },
-    "theme": {
-      "title": "Elige un estilo para empezar",
-      "subtitle": "Puedes cambiarlo cuando quieras."
-    },
-    "streakIntro": {
-      "title": "Crea un hábito que se mantenga",
-      "subtitle": "Lee una al día y mira crecer tu racha."
-    },
-    "email": {
-      "title": "¿Dónde guardamos todo esto?",
-      "subtitle": "Tu correo mantiene a salvo tus afirmaciones y tu progreso.",
-      "placeholder": "tu@ejemplo.com"
-    },
-    "password": {
-      "title": "Crea una contraseña",
-      "subtitle": "Mínimo 8 caracteres.",
-      "placeholder": "Mínimo 8 caracteres"
+    "aiConsent": {
+      "title": "La IA escribe tus afirmaciones",
+      "subtitle": "Saydle envía parte de lo que nos cuentas a empresas de IA externas, para que las frases encajen contigo.",
+      "cta": "Acepto"
     }
   },
   "verify": {
@@ -493,7 +348,7 @@
     "next": "Otra frase",
     "source": {
       "today": "Hoy",
-      "favorites": "Favoritos",
+      "saved": "Guardadas",
       "mine": "Mías"
     },
     "voiceRecord": "Mi voz",
@@ -530,7 +385,7 @@
     "delete": "Eliminar «{{text}}»",
     "deleteTitle": "¿Eliminar esta?",
     "lockedTitle": "Escribe las tuyas",
-    "lockedBody": "Añadir afirmaciones con tus propias palabras es parte de Saydle premium. Todo lo demás sigue funcionando igual."
+    "lockedBody": "Añadir afirmaciones con tus propias palabras es parte de Saydle Premium. Todo lo demás sigue funcionando igual."
   },
   "library": {
     "title": "Biblioteca",
@@ -539,7 +394,7 @@
     "writing": "Escribiendo tu próxima colección…",
     "empty": "Tu biblioteca se está preparando.",
     "lockedTitle": "Tu biblioteca de afirmaciones",
-    "lockedBody": "Cientos de afirmaciones escritas para ti, para leer cuando una sola frase no basta. Parte de Saydle premium.",
+    "lockedBody": "Cientos de afirmaciones escritas para ti, para leer cuando una sola frase no basta. Parte de Saydle Premium.",
     "yourWords": "Tus palabras"
   },
   "share": {
@@ -569,6 +424,7 @@
     "purchasedVia": "Comprado en",
     "sourceAppStore": "App Store",
     "sourcePlayStore": "Google Play",
+    "sourcePromotional": "Concedido por Saydle",
     "confirmed": "Confirmado con la tienda",
     "notVerified": "Todavía no",
     "purchaseFailed": "No se completó: no se te ha cobrado nada. Inténtalo de nuevo en un momento.",
@@ -593,31 +449,20 @@
     "upgradeKicker": "No una biblioteca más grande. Otra autoría.",
     "sampleEyebrow": "Esta la escribió Saydle para ti",
     "sampleFooter": "Así es cada día a partir de aquí.",
-    "sourcePromotional": "Promocional",
-    "period": {
-      "day": "{{count}} día",
-      "days": "{{count}} días",
-      "week": "{{count}} semana",
-      "weeks": "{{count}} semanas",
-      "month": "{{count}} mes",
-      "months": "{{count}} meses",
-      "year": "{{count}} año",
-      "years": "{{count}} años"
-    },
-    "per": {
-      "day": "al día",
-      "days": "cada {{count}} días",
-      "week": "a la semana",
-      "weeks": "cada {{count}} semanas",
-      "month": "al mes",
-      "months": "cada {{count}} meses",
-      "year": "al año",
-      "years": "cada {{count}} años"
-    },
-    "planTerm": "{{price}} {{per}}",
-    "planTermOnce": "{{price}} una sola vez",
-    "renewalTermsIos": "Se renueva automáticamente al mismo precio hasta que la canceles al menos 24 horas antes de que termine el periodo. Gestiónala o cancélala en los ajustes del App Store.",
-    "renewalTermsAndroid": "Se renueva automáticamente al mismo precio hasta que la canceles al menos 24 horas antes de que termine el periodo. Gestiónala o cancélala en los ajustes de Google Play."
+    "compareFree": "Gratis",
+    "comparePremium": "Premium",
+    "compareRow1": "Afirmaciones escritas a partir de tus respuestas",
+    "compareRow2": "Una voz que te las lee",
+    "compareRow3": "Tus propias palabras, guardadas",
+    "compareRow4": "Guardar frases para volver a ellas"
+  },
+  "locked": {
+    "title": "Saydle se escribe para ti",
+    "body": "Cada frase que lees aquí se genera a partir de tus respuestas, en tu tono, para el momento en el que estás. Eso es el producto entero, y es lo que paga una suscripción.",
+    "signedInAs": "Sesión iniciada como {{email}}",
+    "wrongAccount": "¿No eres tú?",
+    "support": "Escribe a support@saydle.com",
+    "supportHint": "¿Problemas para suscribirte, o una duda antes de hacerlo?"
   },
   "themes": {
     "preview": "Así se verá tu afirmación."
@@ -655,18 +500,39 @@
       "name": "Del abuelo",
       "desc": "Sin prisa. Alguien con tiempo.",
       "preview": "Escuchar la voz del abuelo"
-    },
-    "premium": "Premium",
-    "premiumHint": "Elegir una voz es parte de Saydle premium",
-    "lockedHint": "Toca una voz para escucharla. Elegir la que lea tu sesión es parte de Saydle premium; hasta entonces, la lee tu teléfono."
+    }
+  },
+  "saved": {
+    "title": "Guardadas",
+    "empty": "Aún no hay nada en tu estante. Toca el marcador en una frase a la que quieras volver.",
+    "remove": "Quitar «{{text}}» de tu estante",
+    "lockedTitle": "Un estante para después",
+    "lockedBody": "Un corazón es una reacción. Un marcador es una intención: una frase a la que piensas volver. El estante es parte de Saydle Premium.",
+    "lockedCta": "Ver qué incluye premium"
   },
   "legal": {
-    "title": "Legal",
-    "terms": "Términos de uso",
-    "privacy": "Política de privacidad",
-    "contact": "Contactar con soporte",
-    "supportSubject": "Soporte de Saydle",
-    "openFailed": "No se pudo abrir el enlace."
+    "terms": "Condiciones de uso",
+    "privacy": "Política de privacidad"
+  },
+  "consent": {
+    "writing": {
+      "name": "Un servicio externo de escritura con IA",
+      "body": "Escribe tus afirmaciones. Recibe tu nombre y tus respuestas, incluidas las que des sobre tu ánimo, tus relaciones, tu religión y tus creencias."
+    },
+    "voice": {
+      "name": "Un servicio externo de voz con IA",
+      "body": "Lee tus afirmaciones en voz alta. Recibe el texto de cada frase, incluidas las que escribas tú, pero nunca los datos de tu cuenta."
+    },
+    "control": "Puedes saltarte las preguntas personales y desactivar esto cuando quieras en Perfil."
+  },
+  "report": {
+    "label": "Denunciar esta afirmación",
+    "title": "¿Denunciar esta frase?",
+    "body": "Avísanos si una frase es ofensiva, dañina o simplemente incorrecta. Nuestro equipo la revisará.",
+    "send": "Denunciar",
+    "thanks": "Gracias. Revisaremos esta frase.",
+    "failed": "No se ha enviado. Inténtalo de nuevo.",
+    "cancel": "Cancelar"
   },
   "deletion": {
     "eyebrow": "Eliminación programada",

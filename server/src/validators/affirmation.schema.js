@@ -51,6 +51,7 @@ export const preferencesSchema = z
     tone: z.enum(["gentle", "grounded", "energetic"]).optional(),
     focus: z.string().max(500).optional(),
     useFirstName: z.boolean().optional(),
+    aiConsent: z.boolean().optional(),
     theme: z.enum(THEME_SLUGS).optional(),
     // The gate: a locale is only accepted once it has moderation rules and a
     // curated bank. Anything else is a 400, not a silent fallback — a reader who

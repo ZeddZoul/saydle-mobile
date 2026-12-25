@@ -9,8 +9,8 @@
  *
  *   APPLE_TEAM_ID  signs the widget extension. Set it as an EAS environment
  *                  variable for the preview and production profiles (and in
- *                  .env locally for `expo run:ios`). scripts/check-release-env.mjs
- *                  refuses a store build without it.
+ *                  .env locally for `expo run:ios`). Store builds need it;
+ *                  a simulator build does not.
  */
 module.exports = ({ config }) => {
   const teamId = (process.env.APPLE_TEAM_ID ?? "").trim();
@@ -27,8 +27,7 @@ module.exports = ({ config }) => {
           // An empty team is written into the pbxproj verbatim as
           // `DEVELOPMENT_TEAM = ;`, which is a syntax error that fails every
           // later prebuild step. A quoted empty string parses, and a simulator
-          // build needs no team at all. Store builds are refused without a real
-          // one by scripts/check-release-env.mjs.
+          // build needs no team at all.
           devTeamId: teamId || options.ios?.devTeamId || '""',
         },
       },

@@ -52,6 +52,7 @@ const DashboardLayout = () => {
       {/* Reached from Profile: a place to go when you have something to write,
           not a fifth thing competing for the tab bar. */}
       <Tabs.Screen name="my-words" options={{ href: null, title: t("myWords.title") }} />
+      <Tabs.Screen name="saved" options={{ href: null, title: t("saved.title") }} />
       {/* Same treatment as the stream: paged full-screen, so the tab bar has to
           go or every page is laid out taller than the visible area. */}
       <Tabs.Screen
@@ -84,6 +85,9 @@ const DashboardLayout = () => {
           the title is translated rather than inferred from the filename. */}
       <Tabs.Screen name="themes" options={{ href: null, title: t("profile.theme") }} />
       <Tabs.Screen name="billing" options={{ href: null, title: t("billing.title") }} />
+      {/* The whole app for an account that has not paid. The route guard
+          sends every other screen here — see lib/routeGuard.js. */}
+      <Tabs.Screen name="locked" options={{ href: null, title: t("locked.title") }} />
     </Tabs>
   );
 };

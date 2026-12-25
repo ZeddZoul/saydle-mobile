@@ -8,13 +8,14 @@ import {
   Text,
   View,
 } from "react-native";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import GradientBackground from "../../components/GradientBackground.jsx";
 import DisplayText from "../../components/DisplayText.jsx";
 import FormField from "../../components/FormField";
 import Button from "../../components/Button";
 import { useAuth } from "../../contexts/AuthContext.jsx";
+import { useAppTheme } from "../../contexts/ThemeContext.jsx";
 import { ApiError, messageFor } from "../../lib/errors.js";
 import { validateLogin, hasErrors } from "../../lib/validation.js";
 import { colors, spacing, type } from "../../theme/tokens.js";
@@ -23,11 +24,8 @@ import { useT } from "../../lib/i18n.js";
 const Login = () => {
   const { t } = useT();
   const router = useRouter();
-  // `restore=1` is the paywall's "Restore purchases": there is no account to
-  // attach a purchase to before sign-in, so the paywall sends people here and
-  // this line says where the restore actually lives.
-  const { restore } = useLocalSearchParams();
   const { signIn } = useAuth();
+  const { theme } = useAppTheme();
   const [form, setForm] = useState({ email: "", password: "" });
   const [fieldErrors, setFieldErrors] = useState({});
   const [formError, setFormError] = useState(null);
@@ -77,6 +75,7 @@ const Login = () => {
           <ScrollView
             contentContainerStyle={styles.scroll}
             keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
             showsVerticalScrollIndicator={false}
           >
             <View style={styles.header}>
@@ -87,11 +86,6 @@ const Login = () => {
                 {t("auth.welcomeBack")}
               </DisplayText>
               <Text style={styles.subtitle}>{t("auth.welcomeSubtitle")}</Text>
-              {restore ? (
-                <Text style={styles.restoreHint} testID="login-restore-hint">
-                  {t("auth.restoreHint")}
-                </Text>
-              ) : null}
             </View>
 
             <View style={styles.form}>
@@ -140,7 +134,10 @@ const Login = () => {
               </Pressable>
 
               {formError ? (
-                <Text style={styles.formError} accessibilityRole="alert">
+                <Text
+                  style={[styles.formError, { color: theme.danger }]}
+                  accessibilityRole="alert"
+                >
                   {formError}
                 </Text>
               ) : null}
@@ -196,14 +193,6 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
     maxWidth: 300,
   },
-  restoreHint: {
-    ...type.subtitle,
-    fontSize: 14,
-    textAlign: "center",
-    marginTop: spacing.md,
-    maxWidth: 320,
-    color: colors.coral,
-  },
   form: {
     width: "100%",
     maxWidth: 440,
@@ -223,7 +212,6 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
   formError: {
-    color: colors.danger,
     marginBottom: spacing.md,
     fontSize: 14,
   },

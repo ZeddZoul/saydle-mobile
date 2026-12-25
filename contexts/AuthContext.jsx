@@ -171,14 +171,43 @@ export function AuthProvider({
       /**
        * Whether the account is counting down to a purge, and until when.
        *
-       * Every authenticated response carries `user.deletion` (the server
-       * derives `pending` from the purge date, so the two can never disagree).
-       * Read from the user rather than stored separately, so a cached account
-       * mid-countdown still shows the card offline.
+       * Every authenticated response carries `user.deletion`. Read from the
+       * user rather than stored separately, so a cached account mid-countdown
+       * still shows the card offline.
        */
       deletion: {
         pending: Boolean(user?.deletion?.pending),
         purgeAfter: user?.deletion?.purgeAfter ?? null,
+      },
+
+      /**
+       * Re-reads the account from the server.
+       *
+       * Entitlement is server-truth, arriving by webhook some seconds after a
+       * purchase, and `user` here is what the route guard reads to decide
+       * whether the app is reachable at all. Without this nothing updates it
+       * between launches: someone would pay, the webhook would land, and they
+       * would still be held at the paywall until they force-quit the app.
+       *
+       * A network failure keeps the user we already have, for the same reason
+       * it does not sign anyone out — entitlement is whatever we last heard,
+       * and locking someone out of what they paid for because a train went
+       * into a tunnel is worse than trusting a stale yes.
+       */
+      async refreshUser() {
+        try {
+          const { user: fresh } = await client.me();
+          setUser(fresh);
+          setOffline(false);
+          await cache.saveUser(fresh);
+          return fresh;
+        } catch (err) {
+          if (err instanceof NetworkError) {
+            setOffline(true);
+            return null;
+          }
+          throw err;
+        }
       },
 
       async signIn({ email, password }) {
@@ -241,9 +270,8 @@ export function AuthProvider({
 
       /**
        * Cancels a scheduled deletion. Signing in only makes this reachable;
-       * this is the call that actually keeps the account. The server answers
-       * with the user, `deletion.pending` now false, and that is what the card
-       * watches — so it disappears the moment the server agrees, not before.
+       * this is the call that keeps the account. The card watches
+       * `deletion.pending`, so it goes when the server agrees, not before.
        */
       async keepAccount() {
         const { user: fresh } = await client.restoreMe();

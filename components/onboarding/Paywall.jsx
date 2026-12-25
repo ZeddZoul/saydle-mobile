@@ -1,84 +1,40 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { SafeAreaView } from "react-native-safe-area-context";
 import GradientBackground from "../GradientBackground.jsx";
 import DisplayText from "../DisplayText.jsx";
 import Button from "../Button.jsx";
 import Spacer from "../Spacer.jsx";
-import SubscriptionDisclosure from "../SubscriptionDisclosure.jsx";
 import { colors, spacing, type } from "../../theme/tokens.js";
 import { useT } from "../../lib/i18n.js";
+import { PRIVACY_URL, TERMS_URL } from "../../lib/config.js";
+// Shared with the locked screen: a second copy there quietly dropped the
+// currency code and rendered "That's 4.17 a month" beside a price in dollars.
+import { monthlyEquivalent } from "../../lib/purchases.js";
 
 /**
- * The end-of-flow paywall. This is where the account gets created — every path
- * off this screen (`onSubscribe`, `onContinueFree`) triggers sign-up in the
- * controller.
+ * The end-of-flow paywall. This is where the account gets created — either path
+ * (`` / `onSubscribe`) triggers sign-up in the controller.
  *
- * There is no trial and the free plan is not hidden: the curated bank is a real
- * product, and "Continue with the free plan" is always on screen, because a
- * paywall someone cannot decline is the one App Review rejects and the one a
- * reader resents. Premium is the only way to affirmations written for you, to a
- * real voice in Practice, and to keeping your own words.
+ * There is no trial: premium is the only way to affirmations written for you,
+ * and the buttons appear only when RevenueCat is configured — see
+ * lib/purchases.js.
  *
- * The plan buttons appear only when RevenueCat is configured — see
- * lib/purchases.js. Every price here comes from the offering's own localized
- * string. The store is the authority on what something costs in a given
- * country, so nothing about money is written into this file.
- *
- * "Restore purchases" cannot restore anything yet: there is no account to attach
- * a purchase to until one of the two buttons creates it. So it is the honest
- * version — it sends someone who already paid to sign in, where the billing
- * screen's restore can find their purchase.
+ * Every price here comes from the offering's own localized string. The store is
+ * the authority on what something costs in a given country, so nothing about
+ * money is written into this file.
  */
 
-/** Per-month equivalent, so the two terms can actually be compared. */
-const monthlyEquivalent = (pkg) => {
-  const price = pkg?.product?.price;
-  const period = pkg?.packageType;
-  if (typeof price !== "number" || period !== "ANNUAL") return null;
-
-  const currency = pkg.product.currencyCode ?? "";
-  const per = (price / 12).toFixed(2);
-  return `${currency} ${per}`.trim();
-};
 const PERK_KEYS = ["paywall.perk1", "paywall.perk2", "paywall.perk3"];
 
-const Paywall = ({
-  onSubscribe,
-  onContinueFree,
-  onBack,
-  onRestore,
-  onRetry,
-  canPurchase = false,
-  packages = [],
-  plansLoading = false,
-  busy = false,
-}) => {
+const Paywall = ({ onSubscribe, onSignIn, canPurchase = false, packages = [] }) => {
   const { t } = useT();
-
-  const hasPlans = canPurchase && packages.length > 0;
-  // The store answered with nothing, or never answered. Distinct from "no
-  // store configured", which simply shows no plans and no complaint.
-  const plansFailed = canPurchase && !plansLoading && packages.length === 0;
 
   return (
     <GradientBackground>
       <SafeAreaView style={styles.safe}>
-        <View style={styles.header}>
-          <Pressable
-            onPress={onBack}
-            hitSlop={10}
-            accessibilityRole="button"
-            accessibilityLabel={t("common.back")}
-            style={styles.headerButton}
-            testID="paywall-back"
-          >
-            <Ionicons name="chevron-back" size={26} color={colors.mauveDeep} />
-          </Pressable>
-        </View>
-
         <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-          <View style={styles.intro}>
+          <View style={styles.header}>
             <DisplayText weight="bold" style={styles.title}>
               {t("paywall.title")}
             </DisplayText>
@@ -99,7 +55,7 @@ const Paywall = ({
           {/* Hidden until there is something to actually buy: an unset
               RevenueCat key means these could never complete, and a button that
               silently does nothing is worse than no button. */}
-          {hasPlans ? (
+          {canPurchase && packages.length > 0 ? (
             <>
               {packages.map((pkg) => {
                 const annual = pkg.packageType === "ANNUAL";
@@ -113,8 +69,6 @@ const Paywall = ({
                       }`}
                       variant={annual ? "primary" : "secondary"}
                       onPress={() => onSubscribe(pkg)}
-                      disabled={busy}
-                      testID={`paywall-plan-${pkg.identifier}`}
                     />
                     {/* The per-month figure is the whole argument for annual,
                         and it is arithmetic on the store's own number rather
@@ -127,37 +81,60 @@ const Paywall = ({
                   </View>
                 );
               })}
-              <SubscriptionDisclosure packages={packages} style={styles.disclosure} />
               <Spacer height={spacing.sm} />
             </>
           ) : null}
 
-          {plansFailed ? (
-            <View style={styles.plansFailed} testID="paywall-plans-failed">
-              <Text style={styles.plansFailedText}>{t("paywall.plansFailed")}</Text>
-              <Pressable onPress={onRetry} hitSlop={8} accessibilityRole="button">
-                <Text style={styles.link}>{t("common.tryAgain")}</Text>
-              </Pressable>
-            </View>
+          <Text style={styles.price}>{t("paywall.price")}</Text>
+
+          {/* Auto-renewal, and who charges whom. Required beside a subscription
+              CTA and one of the most routinely cited 3.1.2 rejections — the
+              terms document says it, but a linked document is not the point of
+              sale. */}
+          <Text style={styles.renewal}>{t("paywall.renewal")}</Text>
+
+          {/* The only way off this screen, and the answer for someone who
+              already pays.
+              
+              Not "Restore purchases": there is no account yet, so a restore
+              here would land the receipt on RevenueCat's anonymous customer
+              rather than on the reader. Entitlement is held by the Saydle
+              account, so signing in is both the correct route and the honest
+              description of it. */}
+          {onSignIn ? (
+            <Pressable
+              onPress={onSignIn}
+              accessibilityRole="link"
+              hitSlop={8}
+              testID="paywall-signin"
+              style={styles.signIn}
+            >
+              <Text style={styles.signInText}>{t("paywall.haveAccount")}</Text>
+            </Pressable>
           ) : null}
 
-          <Button
-            title={t("paywall.continueFree")}
-            variant={hasPlans ? "secondary" : "primary"}
-            onPress={onContinueFree}
-            disabled={busy}
-            testID="paywall-free"
-          />
-
-          <Pressable
-            onPress={onRestore}
-            hitSlop={8}
-            accessibilityRole="button"
-            style={styles.restore}
-            testID="paywall-restore"
-          >
-            <Text style={styles.link}>{t("billing.restore")}</Text>
-          </Pressable>
+          {/* Required next to a subscription CTA (App Review 3.1.2), and the
+              decent thing regardless: what the money buys, on what terms, one
+              tap away rather than buried. */}
+          <View style={styles.legal}>
+            <Pressable
+              onPress={() => Linking.openURL(TERMS_URL).catch(() => {})}
+              accessibilityRole="link"
+              hitSlop={8}
+              testID="paywall-terms"
+            >
+              <Text style={styles.legalLink}>{t("legal.terms")}</Text>
+            </Pressable>
+            <Text style={styles.legalDot}>·</Text>
+            <Pressable
+              onPress={() => Linking.openURL(PRIVACY_URL).catch(() => {})}
+              accessibilityRole="link"
+              hitSlop={8}
+              testID="paywall-privacy"
+            >
+              <Text style={styles.legalLink}>{t("legal.privacy")}</Text>
+            </Pressable>
+          </View>
         </View>
       </SafeAreaView>
     </GradientBackground>
@@ -167,7 +144,33 @@ const Paywall = ({
 export default Paywall;
 
 const styles = StyleSheet.create({
+  legal: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: spacing.sm,
+    marginTop: spacing.md,
+  },
+  // White on the Dawn gradient is 1.4:1 — the links were an almost invisible
+  // smear on pink, which is a poor way to satisfy the guideline that put them
+  // there. The locked screen had it right and this did not.
+  legalLink: {
+    ...type.body,
+    fontSize: 13,
+    color: colors.ink,
+    textDecorationLine: "underline",
+  },
+  legalDot: {
+    color: colors.mauveDeep,
+  },
   planWrap: { marginBottom: spacing.sm },
+  signIn: { alignItems: "center", marginTop: spacing.md },
+  signInText: {
+    ...type.body,
+    fontSize: 14,
+    color: colors.ink,
+    textDecorationLine: "underline",
+  },
   perMonth: {
     ...type.body,
     fontSize: 12,
@@ -175,27 +178,14 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs,
     color: colors.mauveDeep,
   },
-  disclosure: { marginTop: spacing.sm },
   safe: { flex: 1 },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.sm,
-    minHeight: 40,
-  },
-  headerButton: {
-    minWidth: 44,
-    minHeight: 26,
-    justifyContent: "center",
-  },
   scroll: {
     flexGrow: 1,
     justifyContent: "center",
     paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.xl,
+    paddingVertical: spacing.xxl,
   },
-  intro: {
+  header: {
     alignItems: "center",
     marginBottom: spacing.xxl,
   },
@@ -232,23 +222,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xl,
     paddingBottom: spacing.lg,
   },
-  plansFailed: {
-    alignItems: "center",
-    gap: spacing.xs,
-    marginBottom: spacing.md,
-  },
-  plansFailedText: {
+  price: {
     ...type.subtitle,
     textAlign: "center",
+    marginBottom: spacing.sm,
   },
-  restore: {
-    alignItems: "center",
-    paddingVertical: spacing.md,
-  },
-  link: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: colors.mauveDeep,
-    textDecorationLine: "underline",
+  // Fine print because it is small and centred, not because it is faint. At
+  // subtitle mauve and 0.8 opacity this was 2.9:1 — the least readable text on
+  // a screen where it is the one thing Apple requires be read.
+  renewal: {
+    ...type.body,
+    fontSize: 12,
+    lineHeight: 16,
+    color: colors.ink,
+    textAlign: "center",
   },
 });

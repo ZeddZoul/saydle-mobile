@@ -13,17 +13,13 @@
     "startAt": "Start at",
     "endAt": "End at",
     "streakCaption": "Build a streak, one day at a time",
-    "notificationPreview": "Saydle · now",
-    "benefitFocus": "Stay focused on what you're working toward",
-    "benefitReframe": "Catch a harsh thought and turn it around",
-    "benefitGentle": "Be a little gentler with yourself each day",
-    "sampleLine": "I can begin before I feel ready."
+    "notificationPreview": "Saydle · now"
   },
   "landing": {
     "tagline": "Daily affirmations, crafted for you.",
+    "proof": "One new affirmation every morning, written for where you are.",
     "getStarted": "Get started",
-    "haveAccount": "I already have an account",
-    "blurb": "One affirmation a day, free to read. Premium writes yours from what you tell us and reads it aloud."
+    "haveAccount": "I already have an account"
   },
   "auth": {
     "welcomeBack": "Welcome back",
@@ -47,8 +43,7 @@
     "newPasswordPlaceholder": "At least 8 characters",
     "resetSubmit": "Set new password",
     "resetDone": "Password changed. Sign in with your new one.",
-    "backToLogin": "Back to sign in",
-    "restoreHint": "Sign in first. Then open Profile → Subscription and tap Restore purchases."
+    "backToLogin": "Back to sign in"
   },
   "validation": {
     "emailRequired": "Email is required.",
@@ -61,11 +56,10 @@
   "today": {
     "greeting": "Hello, {{name}}",
     "greetingAnonymous": "Hello",
-    "empty": "Nothing for today yet. Check back in a moment.",
+    "empty": "Nothing scheduled for today yet. Pull down to refresh.",
     "share": "Share this affirmation",
     "save": "Save to favorites",
-    "unsave": "Remove from favorites",
-    "favorite": "Favorite this affirmation"
+    "unsave": "Remove from favorites"
   },
   "favorites": {
     "title": "Favorites",
@@ -116,7 +110,9 @@
     "personalizationLocked": "Saydle knows you fairly well by now — what you're working on, the tone that suits you, how you've been.",
     "personalizationLockedGap": "None of it reaches your affirmations yet.",
     "personalizationCta": "Let Saydle write yours",
-    "personalizationUnlocked": "Saydle uses all of this. Every affirmation you read is written from it."
+    "personalizationUnlocked": "Saydle uses all of this. Every affirmation you read is written from it.",
+    "ai": "AI-written affirmations",
+    "aiHint": "When this is on, an outside AI service writes your affirmations from your first name and answers, and another reads them aloud. When it's off, nothing new is sent to the writing service, and lines you wrote yourself aren't sent to the voice service."
   },
   "offline": {
     "banner": "Offline — showing your saved affirmations"
@@ -129,14 +125,17 @@
   "paywall": {
     "title": "Saydle has created a safe space for you",
     "subtitle": "Crafted around everything you shared.",
-    "perk1": "Affirmations written from your answers",
-    "perk2": "Practice read aloud in a real voice",
-    "perk3": "Your own words, kept",
+    "perk1": "A new line each morning, written from your answers rather than picked from a list.",
+    "perk2": "A listening session that reads it back to you, in a voice you choose.",
+    "perk3": "Everything you keep in one place: your favorites, your own words, your streak.",
+    "price": "Cancel anytime.",
+    "renewal": "Your subscription renews automatically at the same price each period. Payment is charged to your store account when you confirm, and you can turn off auto-renew any time up to 24 hours before the period ends.",
     "subscribe": "Subscribe now",
+    "haveAccount": "Already subscribed? Sign in",
     "creating": "Crafting affirmations just for you…",
     "perMonth": "That's {{price}} a month.",
-    "continueFree": "Continue with the free plan",
-    "plansFailed": "Couldn't load plans."
+    "confirming": "Confirming your subscription…",
+    "settling": "Payment received. We're still confirming it with the store; this page will open the moment it lands."
   },
   "nudge": {
     "eyebrow": "Make it more yours",
@@ -192,7 +191,7 @@
     "next": "Another line",
     "source": {
       "today": "Today",
-      "favorites": "Favorites",
+      "saved": "Saved",
       "mine": "Mine"
     },
     "voiceRecord": "My voice",
@@ -229,7 +228,7 @@
     "delete": "Delete \"{{text}}\"",
     "deleteTitle": "Delete this one?",
     "lockedTitle": "Write your own",
-    "lockedBody": "Adding affirmations in your own words is part of Saydle premium. Everything else keeps working exactly as it is."
+    "lockedBody": "Adding affirmations in your own words is part of Saydle Premium. Everything else keeps working exactly as it is."
   },
   "library": {
     "title": "Library",
@@ -238,7 +237,7 @@
     "writing": "Writing your next set…",
     "empty": "Your library is being prepared.",
     "lockedTitle": "Your affirmation library",
-    "lockedBody": "Hundreds of affirmations written for you, to scroll whenever one line isn't enough. Part of Saydle premium.",
+    "lockedBody": "Hundreds of affirmations written for you, to scroll whenever one line isn't enough. Part of Saydle Premium.",
     "yourWords": "Your words"
   },
   "share": {
@@ -268,6 +267,7 @@
     "purchasedVia": "Purchased via",
     "sourceAppStore": "App Store",
     "sourcePlayStore": "Google Play",
+    "sourcePromotional": "Granted by Saydle",
     "confirmed": "Confirmed with store",
     "notVerified": "Not yet",
     "purchaseFailed": "That didn't go through — you haven't been charged. Try again in a moment.",
@@ -292,31 +292,20 @@
     "upgradeKicker": "Not a bigger library. A different author.",
     "sampleEyebrow": "Here's one Saydle wrote for you",
     "sampleFooter": "That's what every day looks like from here.",
-    "sourcePromotional": "Promotional",
-    "period": {
-      "day": "{{count}} day",
-      "days": "{{count}} days",
-      "week": "{{count}} week",
-      "weeks": "{{count}} weeks",
-      "month": "{{count}} month",
-      "months": "{{count}} months",
-      "year": "{{count}} year",
-      "years": "{{count}} years"
-    },
-    "per": {
-      "day": "per day",
-      "days": "per {{count}} days",
-      "week": "per week",
-      "weeks": "per {{count}} weeks",
-      "month": "per month",
-      "months": "per {{count}} months",
-      "year": "per year",
-      "years": "per {{count}} years"
-    },
-    "planTerm": "{{price}} {{per}}",
-    "planTermOnce": "{{price}} once",
-    "renewalTermsIos": "Renews automatically at the same price until cancelled at least 24 hours before the end of the period. Manage or cancel in App Store settings.",
-    "renewalTermsAndroid": "Renews automatically at the same price until cancelled at least 24 hours before the end of the period. Manage or cancel in Google Play settings."
+    "compareFree": "Free",
+    "comparePremium": "Premium",
+    "compareRow1": "Affirmations written from your answers",
+    "compareRow2": "A voice reading them to you",
+    "compareRow3": "Your own words, kept",
+    "compareRow4": "Save lines to come back to"
+  },
+  "locked": {
+    "title": "Saydle is written for you",
+    "body": "Every line you read here is generated for your answers, in your tone, for where you are right now. That is the whole product, and it is what a subscription pays for.",
+    "signedInAs": "Signed in as {{email}}",
+    "wrongAccount": "Not you?",
+    "support": "Email support@saydle.com",
+    "supportHint": "Trouble subscribing, or a question before you do?"
   },
   "themes": {
     "preview": "This is how your affirmation will look."
@@ -354,18 +343,39 @@
       "name": "Grandfatherly",
       "desc": "Unhurried. Someone with time.",
       "preview": "Hear the grandfatherly voice"
-    },
-    "premium": "Premium",
-    "premiumHint": "Choosing a voice is part of Saydle premium",
-    "lockedHint": "Tap a voice to hear it. Choosing the one that reads your session is part of Saydle premium — until then, your phone reads it."
+    }
+  },
+  "saved": {
+    "title": "Saved",
+    "empty": "Nothing on the shelf yet. Tap the bookmark on a line you want to come back to.",
+    "remove": "Remove \"{{text}}\" from your shelf",
+    "lockedTitle": "A shelf for later",
+    "lockedBody": "A heart is a reaction. A bookmark is an intention — a line you mean to come back to. The shelf is part of Saydle Premium.",
+    "lockedCta": "See what premium includes"
   },
   "legal": {
-    "title": "Legal",
     "terms": "Terms of Use",
-    "privacy": "Privacy Policy",
-    "contact": "Contact support",
-    "supportSubject": "Saydle support",
-    "openFailed": "Couldn't open that link."
+    "privacy": "Privacy Policy"
+  },
+  "consent": {
+    "writing": {
+      "name": "An outside AI writing service",
+      "body": "Writes your affirmations. It gets your first name and your answers, including any you give about mood, relationships, religion and beliefs."
+    },
+    "voice": {
+      "name": "An outside AI voice service",
+      "body": "Reads your affirmations aloud. It gets the words of each line, including lines you write yourself, but never your account details."
+    },
+    "control": "You can skip personal questions, and turn this off at any time in Profile."
+  },
+  "report": {
+    "label": "Report this affirmation",
+    "title": "Report this line?",
+    "body": "Tell us if a line is offensive, harmful or just wrong. Our team will review it.",
+    "send": "Report",
+    "thanks": "Thank you. We'll review this line.",
+    "failed": "That didn't send. Please try again.",
+    "cancel": "Cancel"
   },
   "deletion": {
     "eyebrow": "Scheduled for deletion",

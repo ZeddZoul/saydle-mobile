@@ -10,6 +10,7 @@ import "../src/models/Affirmation.js";
 import "../src/models/FeedEntry.js";
 import "../src/models/Favorite.js";
 import "../src/models/Saved.js";
+import "../src/models/Report.js";
 import "../src/models/Tombstone.js";
 import "../src/models/VoiceClip.js";
 
