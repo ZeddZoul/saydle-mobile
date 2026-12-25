@@ -14,6 +14,7 @@ import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import GradientBackground from "../../components/GradientBackground.jsx";
 import DisplayText from "../../components/DisplayText.jsx";
+import ReportButton from "../../components/ReportButton.jsx";
 import ShareSheet from "../../components/ShareSheet.jsx";
 import { useAppTheme } from "../../contexts/ThemeContext.jsx";
 import { useFavorites } from "../../hooks/useFavorites.js";
@@ -63,6 +64,8 @@ const StreamPage = ({ entry, isToday, height, onFavorite, onShare, favorited, th
       >
         <Ionicons name={favorited ? "heart" : "heart-outline"} size={30} color={theme.accent} />
       </Pressable>
+
+      <ReportButton affirmation={entry.affirmation} color={theme.sub} style={styles.action} />
     </View>
   </View>
 );

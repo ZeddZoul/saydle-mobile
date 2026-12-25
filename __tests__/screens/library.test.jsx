@@ -1,7 +1,14 @@
 import { render, fireEvent, waitFor } from "@testing-library/react-native";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 import Library from "../../app/(dashboard)/library.jsx";
 import { AuthProvider } from "../../contexts/AuthContext.jsx";
+import { ToastProvider } from "../../contexts/ToastContext.jsx";
 import { ApiError } from "../../lib/errors.js";
+
+const metrics = {
+  frame: { x: 0, y: 0, width: 390, height: 844 },
+  insets: { top: 47, left: 0, right: 0, bottom: 34 },
+};
 
 jest.mock("expo-router", () => ({
   useFocusEffect: (cb) => {
@@ -57,7 +64,11 @@ const makeClient = (over = {}) => ({
 const renderScreen = (client = makeClient()) =>
   render(
     <AuthProvider store={makeStore()} cache={makeCache()} client={client}>
-      <Library />
+      <SafeAreaProvider initialMetrics={metrics}>
+        <ToastProvider>
+          <Library />
+        </ToastProvider>
+      </SafeAreaProvider>
     </AuthProvider>,
   );
 

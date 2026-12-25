@@ -367,5 +367,14 @@
       "body": "Reads your affirmations aloud. It gets the words of each line, including lines you write yourself, but never your account details."
     },
     "control": "You can skip personal questions, and turn this off at any time in Profile."
+  },
+  "report": {
+    "label": "Report this affirmation",
+    "title": "Report this line?",
+    "body": "Tell us if a line is offensive, harmful or just wrong. Our team will review it.",
+    "send": "Report",
+    "thanks": "Thank you. We'll review this line.",
+    "failed": "That didn't send. Please try again.",
+    "cancel": "Cancel"
   }
 }

@@ -524,5 +524,14 @@
       "body": "Lee tus afirmaciones en voz alta. Recibe el texto de cada frase, incluidas las que escribas tú, pero nunca los datos de tu cuenta."
     },
     "control": "Puedes saltarte las preguntas personales y desactivar esto cuando quieras en Perfil."
+  },
+  "report": {
+    "label": "Denunciar esta afirmación",
+    "title": "¿Denunciar esta frase?",
+    "body": "Avísanos si una frase es ofensiva, dañina o simplemente incorrecta. Nuestro equipo la revisará.",
+    "send": "Denunciar",
+    "thanks": "Gracias. Revisaremos esta frase.",
+    "failed": "No se ha enviado. Inténtalo de nuevo.",
+    "cancel": "Cancelar"
   }
 }

@@ -52,7 +52,7 @@ profile answers — how you have been feeling, what you want to focus on, the to
 that suits you. Sharing these is optional; they exist so your affirmations can
 be written for you rather than for everyone.</p>
 <p><strong>What you do in the app.</strong> Affirmations you favourite or save,
-lines you write yourself, your reading streak, and preferences such as theme,
+lines you write yourself, lines you report to us, your reading streak, and preferences such as theme,
 language, reminder times and reading voice.</p>
 <p><strong>Subscription status.</strong> Whether you have an active
 subscription, reported by Apple or Google via RevenueCat. Payment details never

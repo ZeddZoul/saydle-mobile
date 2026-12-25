@@ -15,6 +15,7 @@ import { useFocusEffect } from "expo-router";
 import GradientBackground from "./GradientBackground.jsx";
 import LineArt from "./LineArt.jsx";
 import DisplayText from "./DisplayText.jsx";
+import ReportButton from "./ReportButton.jsx";
 import ShareSheet from "./ShareSheet.jsx";
 import OfflineBanner from "./OfflineBanner";
 import { useAppTheme } from "../contexts/ThemeContext.jsx";
@@ -80,6 +81,8 @@ const Page = ({ item, height, theme, favorited, saved, onFavorite, onSave, onSha
           color={theme.accent}
         />
       </Pressable>
+
+      <ReportButton affirmation={item} color={theme.sub} />
     </View>
   </View>
 );

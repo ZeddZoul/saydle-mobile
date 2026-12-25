@@ -88,5 +88,18 @@ export function sendEmailVerificationCode({ to, firstName, code }) {
   });
 }
 
+/** To us, not to a reader. Carries the line and never who reported it. */
+export function sendLineReport({ id, text, source }) {
+  return sendMail({
+    to: env.SUPPORT_EMAIL,
+    subject: "A Saydle line was reported",
+    ...buildEmail({
+      preheader: "A reader flagged an affirmation.",
+      greeting: "Hi,",
+      paragraphs: ["A reader reported this line:", text, `Source: ${source}. Line id: ${id}.`],
+    }),
+  });
+}
+
 /** Exposed so production can refuse to boot without a mailer configured. */
 export const mailerConfigured = () => Boolean(env.RESEND_API_KEY) || !isProduction;
