@@ -150,6 +150,26 @@ describe("the locked screen", () => {
     expect(await findByText(/Saydle is written for you/i)).toBeTruthy();
   });
 
+  it("lets an unpaid account call off its own deletion", async () => {
+    // This account never reaches Today, so without the card here the emailed
+    // promise that a deletion can be cancelled would be false for it.
+    const pending = {
+      ...USER,
+      deletion: { pending: true, purgeAfter: "2026-10-01T12:00:00Z" },
+    };
+    const client = {
+      ...makeClient(),
+      me: jest.fn(async () => ({ user: pending })),
+      restoreMe: jest.fn(async () => ({ user: USER, restored: true })),
+    };
+    const { findByTestId, queryByTestId } = await renderClient(client);
+
+    await fireEvent.press(await findByTestId("deletion-keep"));
+
+    await waitFor(() => expect(client.restoreMe).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(queryByTestId("deletion-pending-card")).toBeNull());
+  });
+
   it("offers what there is to buy, with the store's own price", async () => {
     mockPurchases.getOffering.mockResolvedValue({ available: true, packages: [ANNUAL] });
 

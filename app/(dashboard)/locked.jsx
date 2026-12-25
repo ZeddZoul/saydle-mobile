@@ -18,6 +18,7 @@ import GradientBackground from "../../components/GradientBackground.jsx";
 import DisplayText from "../../components/DisplayText.jsx";
 import Button from "../../components/Button.jsx";
 import DeleteAccountSheet from "../../components/DeleteAccountSheet.jsx";
+import DeletionPendingCard from "../../components/DeletionPendingCard.jsx";
 import { useAuth } from "../../contexts/AuthContext.jsx";
 import { useAppTheme } from "../../contexts/ThemeContext.jsx";
 import { useToast } from "../../contexts/ToastContext.jsx";
@@ -203,6 +204,10 @@ const LockedScreen = () => {
     <GradientBackground>
       <SafeAreaView style={styles.safe} edges={["top", "bottom"]}>
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+          {/* An unpaid account never reaches Today, so its way to cancel a
+              deletion has to be here. */}
+          <DeletionPendingCard style={styles.deletion} />
+
           {awaitingWebhook ? (
             <View style={[styles.settling, { borderColor: theme.border }]}>
               <Ionicons name="time-outline" size={18} color={theme.accent} />
@@ -396,6 +401,7 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.xxxl,
   },
 
+  deletion: { marginBottom: spacing.xl },
   settling: {
     flexDirection: "row",
     alignItems: "flex-start",

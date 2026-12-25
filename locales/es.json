@@ -90,7 +90,7 @@
     "signOut": "Cerrar sesión",
     "deleteAccount": "Eliminar cuenta",
     "deleteTitle": "Eliminar cuenta",
-    "deleteBody": "Tu cuenta se programará para eliminarse en {{days}} días. No se borra nada antes de esa fecha: vuelve a iniciar sesión cuando quieras para cancelar.",
+    "deleteBody": "Tu cuenta se programará para eliminarse en {{days}} días. No se borra nada antes de esa fecha: para cancelar, inicia sesión y toca Conservar mi cuenta.",
     "deleteBillingNotice": "Esto no cancela una suscripción de pago. Gestiónala en la App Store o en Play Store.",
     "deletePasswordLabel": "Tu contraseña",
     "deleteConfirmLabel": "Escribe {{email}} para confirmar",
@@ -533,5 +533,14 @@
     "thanks": "Gracias. Revisaremos esta frase.",
     "failed": "No se ha enviado. Inténtalo de nuevo.",
     "cancel": "Cancelar"
+  },
+  "deletion": {
+    "eyebrow": "Eliminación programada",
+    "scheduled": "Tu cuenta se eliminará el {{date}}.",
+    "scheduledSoon": "Tu cuenta está programada para eliminarse.",
+    "body": "Iniciar sesión no lo ha cancelado. Toca Conservar mi cuenta y no se borrará nada.",
+    "keep": "Conservar mi cuenta",
+    "notNow": "Ahora no",
+    "kept": "Tu cuenta se queda. No se eliminará nada."
   }
 }

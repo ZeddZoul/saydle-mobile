@@ -19,7 +19,7 @@ const greet = (firstName) => (firstName ? `Hi ${firstName},` : "Hi,");
  * Sent the moment someone asks to be deleted.
  *
  * The whole point of a grace period is that it can be changed its mind about,
- * so the one thing this must carry is how to cancel: sign back in. Sent from
+ * so the one thing this must carry is how to cancel. Sent from
  * the request, not the sweep — a confirmation that arrives an hour later has
  * already failed at its job.
  */
@@ -33,7 +33,7 @@ export function sendDeletionScheduled({ to, firstName, purgeAfter }) {
       paragraphs: [
         "You asked us to delete your Saydle account. Nothing has been removed yet.",
         `Everything will be deleted on ${on(purgeAfter)}, which is ${GRACE_DAYS} days from now.`,
-        "Changed your mind? Just sign in again before then and the deletion is cancelled. You don't need to contact anyone.",
+        "Changed your mind? Sign in again before then and tap Keep my account. You don't need to contact anyone.",
         "This does not cancel a paid subscription. Subscriptions belong to your App Store or Play Store account and have to be cancelled there.",
       ],
     }),
@@ -52,11 +52,11 @@ export function sendDeletionReminder({ to, firstName, purgeAfter }) {
     to,
     subject: `Your Saydle account is deleted on ${on(purgeAfter)}`,
     ...buildEmail({
-      preheader: "Sign in before then to cancel it.",
+      preheader: "Sign in and tap Keep my account to cancel it.",
       greeting: greet(firstName),
       paragraphs: [
         `A while ago you asked us to delete your Saydle account. That happens on ${on(purgeAfter)}, and once it does none of it can be recovered: your affirmations, the ones you kept, your streak, all of it.`,
-        "If you'd rather keep it, sign in before then and the deletion is cancelled. If you still want it gone, do nothing at all.",
+        "If you'd rather keep it, sign in before then and tap Keep my account. If you still want it gone, do nothing at all.",
       ],
     }),
   });

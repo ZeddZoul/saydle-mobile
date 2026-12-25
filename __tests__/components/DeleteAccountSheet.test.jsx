@@ -91,6 +91,6 @@ describe("DeleteAccountSheet", () => {
     const { findByText } = await renderSheet();
 
     expect(await findByText(/30 days/)).toBeTruthy();
-    expect(await findByText(/sign back in any time to cancel/i)).toBeTruthy();
+    expect(await findByText(/sign in and tap Keep my account/)).toBeTruthy();
   });
 });

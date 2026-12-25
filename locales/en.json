@@ -90,7 +90,7 @@
     "signOut": "Sign out",
     "deleteAccount": "Delete account",
     "deleteTitle": "Delete account",
-    "deleteBody": "Your account will be scheduled for deletion in {{days}} days. Nothing is removed before then — sign back in any time to cancel.",
+    "deleteBody": "Your account will be scheduled for deletion in {{days}} days. Nothing is removed before then — to cancel, sign in and tap Keep my account.",
     "deleteBillingNotice": "This does not cancel a paid subscription. Manage that in the App Store or Play Store.",
     "deletePasswordLabel": "Your password",
     "deleteConfirmLabel": "Type {{email}} to confirm",
@@ -376,5 +376,14 @@
     "thanks": "Thank you. We'll review this line.",
     "failed": "That didn't send. Please try again.",
     "cancel": "Cancel"
+  },
+  "deletion": {
+    "eyebrow": "Scheduled for deletion",
+    "scheduled": "Your account is scheduled for deletion on {{date}}.",
+    "scheduledSoon": "Your account is scheduled for deletion.",
+    "body": "Signing in didn't cancel it. Tap Keep my account and nothing will be removed.",
+    "keep": "Keep my account",
+    "notNow": "Not now",
+    "kept": "Your account stays. Nothing will be deleted."
   }
 }

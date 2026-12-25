@@ -169,6 +169,18 @@ export function AuthProvider({
       syncToken,
 
       /**
+       * Whether the account is counting down to a purge, and until when.
+       *
+       * Every authenticated response carries `user.deletion`. Read from the
+       * user rather than stored separately, so a cached account mid-countdown
+       * still shows the card offline.
+       */
+      deletion: {
+        pending: Boolean(user?.deletion?.pending),
+        purgeAfter: user?.deletion?.purgeAfter ?? null,
+      },
+
+      /**
        * Re-reads the account from the server.
        *
        * Entitlement is server-truth, arriving by webhook some seconds after a
@@ -251,6 +263,18 @@ export function AuthProvider({
        * used where an endpoint changes the account rather than its preferences.
        */
       async adoptUser(fresh) {
+        setUser(fresh);
+        await cache.saveUser(fresh);
+        return fresh;
+      },
+
+      /**
+       * Cancels a scheduled deletion. Signing in only makes this reachable;
+       * this is the call that keeps the account. The card watches
+       * `deletion.pending`, so it goes when the server agrees, not before.
+       */
+      async keepAccount() {
+        const { user: fresh } = await client.restoreMe();
         setUser(fresh);
         await cache.saveUser(fresh);
         return fresh;

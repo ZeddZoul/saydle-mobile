@@ -21,6 +21,26 @@
       },
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
+      },
+      "privacyManifests": {
+        "NSPrivacyAccessedAPITypes": [
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+            "NSPrivacyAccessedAPITypeReasons": ["CA92.1", "1C8F.1"]
+          },
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryFileTimestamp",
+            "NSPrivacyAccessedAPITypeReasons": ["C617.1"]
+          },
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategorySystemBootTime",
+            "NSPrivacyAccessedAPITypeReasons": ["35F9.1"]
+          },
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryDiskSpace",
+            "NSPrivacyAccessedAPITypeReasons": ["E174.1"]
+          }
+        ]
       }
     },
     "android": {
@@ -65,6 +85,20 @@
         }
       ],
       [
+        "./plugins/withWidgetPrivacyManifest",
+        {
+          "target": "SaydleWidgetExtension",
+          "manifest": "./widgets/ios/PrivacyInfo.xcprivacy"
+        }
+      ],
+      [
+        "./plugins/withWidgetVersion",
+        {
+          "target": "SaydleWidgetExtension",
+          "displayName": "Saydle"
+        }
+      ],
+      [
         "@bittingz/expo-native-fonts",
         {
           "srcFolder": "./widgets/fonts",
@@ -87,7 +121,7 @@
         {
           "ios": {
             "src": "./widgets/ios",
-            "devTeamId": "$APPLE_TEAM_ID",
+            "devTeamId": "",
             "mode": "production",
             "moduleDependencies": [],
             "useLiveActivities": false,
