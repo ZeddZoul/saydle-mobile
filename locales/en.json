@@ -17,7 +17,6 @@
   },
   "landing": {
     "tagline": "Daily affirmations, crafted for you.",
-    "proof": "One new affirmation every morning, written for where you are.",
     "getStarted": "Get started",
     "haveAccount": "I already have an account"
   },
@@ -201,6 +200,7 @@
     "voiceDiscardHint": "Press and hold to delete this recording",
     "voiceDenied": "Microphone access is off. Turn it on in Settings to record your voice.",
     "listen": "Listen to today's seven",
+    "listenShort": "Listen",
     "shareSession": "Share these seven"
   },
   "tabs": {

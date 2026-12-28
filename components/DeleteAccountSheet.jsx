@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     alignItems: "flex-start",
     borderWidth: 1,
-    borderRadius: radius.lg,
+    borderRadius: radius.xl,
     padding: spacing.md,
     marginVertical: spacing.lg,
   },

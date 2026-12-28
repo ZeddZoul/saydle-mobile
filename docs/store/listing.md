@@ -41,7 +41,7 @@ Apple's, and each entry here is already inside them.
 > tomorrow — today's session stays whole.
 >
 > MAKE IT YOURS
-> Six hand-drawn themes. A home-screen widget that keeps two weeks of
+> Six colour themes. A home-screen widget that keeps two weeks of
 > affirmations ready, even offline. Gentle local reminders at times you choose.
 > Write your own lines in My Words and meet them again in your feed.
 >
@@ -54,8 +54,8 @@ Apple's, and each entry here is already inside them.
 >
 > —
 >
-> Saydle Premium unlocks affirmations written personally for you, the listening
-> session, your shelf, and My Words. Monthly or annual, auto-renewing;
+> Saydle needs a subscription, Saydle Premium: nothing in the app is free and
+> there is no free trial. It covers everything above. Monthly or annual, auto-renewing;
 > payment is charged to your Apple ID account at confirmation of purchase, and
 > the subscription renews automatically unless cancelled at least 24 hours
 > before the end of the current period. Manage or cancel in your App Store

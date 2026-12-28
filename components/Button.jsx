@@ -1,12 +1,16 @@
 import { useRef } from "react";
-import { ActivityIndicator, Animated, Pressable, StyleSheet, Text } from "react-native";
+import { ActivityIndicator, Animated, Pressable, StyleSheet, Text, View } from "react-native";
 import * as Haptics from "expo-haptics";
-import { LinearGradient } from "expo-linear-gradient";
-import { colors, radius, shadow, spacing } from "../theme/tokens.js";
+import { Ionicons } from "@expo/vector-icons";
+import { radius, spacing } from "../theme/tokens.js";
 import { useAppTheme } from "../contexts/ThemeContext.jsx";
 
 /**
- * Primary (coral gradient, lifted) and secondary (mauve outline) button.
+ * A flat pill in one of three weights.
+ *
+ *   primary    the one thing to do here
+ *   accent     its equal, side by side — takes the bubble's colour
+ *   secondary  the other way out
  *
  * Presses spring the button down a touch and fire a light haptic — the small
  * tactile cues that separate a designed app from a wired-up form. Disables
@@ -16,6 +20,7 @@ const Button = ({
   title,
   onPress,
   variant = "primary",
+  icon,
   loading = false,
   disabled = false,
   style,
@@ -40,33 +45,14 @@ const Button = ({
     onPress?.(event);
   };
 
-  const isPrimary = variant === "primary";
-
-  const inner = (
-    <>
-      {loading ? (
-        <ActivityIndicator color={isPrimary ? colors.white : theme.accent} />
-      ) : (
-        <Text
-          style={[
-            styles.label,
-            isPrimary ? styles.primaryLabel : [styles.secondaryLabel, { color: theme.sub }],
-          ]}
-        >
-          {title}
-        </Text>
-      )}
-    </>
-  );
+  const { fill, ink } = {
+    primary: { fill: theme.button, ink: theme.onButton },
+    accent: { fill: theme.bubble, ink: theme.onBubble },
+    secondary: { fill: theme.surfaceStrong, ink: theme.ink },
+  }[variant];
 
   return (
-    <Animated.View
-      style={[
-        { transform: [{ scale }] },
-        !isDisabled && isPrimary && [shadow.button, { shadowColor: theme.accent }],
-        style,
-      ]}
-    >
+    <Animated.View style={[{ transform: [{ scale }] }, style]}>
       <Pressable
         onPress={handlePress}
         onPressIn={() => !isDisabled && spring(0.97)}
@@ -74,32 +60,18 @@ const Button = ({
         disabled={isDisabled}
         accessibilityRole="button"
         accessibilityState={{ disabled: isDisabled, busy: loading }}
-        style={styles.press}
         {...rest}
       >
-        {isPrimary ? (
-          <LinearGradient
-            colors={
-              isDisabled ? [theme.border, theme.border] : [theme.accentSoft, theme.accent]
-            }
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={[styles.base, isDisabled && styles.disabled]}
-          >
-            {inner}
-          </LinearGradient>
-        ) : (
-          <Animated.View
-            style={[
-              styles.base,
-              styles.secondary,
-              { borderColor: theme.border, backgroundColor: theme.surface },
-              isDisabled && styles.disabled,
-            ]}
-          >
-            {inner}
-          </Animated.View>
-        )}
+        <View style={[styles.base, { backgroundColor: fill }, isDisabled && styles.disabled]}>
+          {loading ? (
+            <ActivityIndicator color={ink} />
+          ) : (
+            <>
+              {icon ? <Ionicons name={icon} size={18} color={ink} /> : null}
+              <Text style={[styles.label, { color: ink }]}>{title}</Text>
+            </>
+          )}
+        </View>
       </Pressable>
     </Animated.View>
   );
@@ -108,33 +80,23 @@ const Button = ({
 export default Button;
 
 const styles = StyleSheet.create({
-  press: {
-    borderRadius: radius.lg,
-  },
   base: {
-    paddingVertical: spacing.lg,
-    paddingHorizontal: spacing.xl,
-    borderRadius: radius.lg,
+    flexDirection: "row",
+    gap: spacing.sm,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.pill,
     alignItems: "center",
     justifyContent: "center",
-    minHeight: 54,
-  },
-  secondary: {
-    borderWidth: 1.5,
-    backgroundColor: "rgba(255,255,255,0.4)",
+    minHeight: 56,
   },
   disabled: {
-    opacity: 0.6,
+    opacity: 0.45,
   },
   label: {
     fontSize: 16,
     fontWeight: "700",
-    letterSpacing: 0.3,
-  },
-  primaryLabel: {
-    color: colors.white,
-  },
-  secondaryLabel: {
-    color: colors.mauveDeep,
+    textAlign: "center",
+    flexShrink: 1,
   },
 });

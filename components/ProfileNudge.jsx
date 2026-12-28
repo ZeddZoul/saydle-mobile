@@ -8,7 +8,7 @@ import { useAppTheme } from "../contexts/ThemeContext.jsx";
 import { questionFor } from "../lib/onboardingQuestions.js";
 import { messageFor } from "../lib/errors.js";
 import { useT } from "../lib/i18n.js";
-import { colors, radius, shadow, spacing, type } from "../theme/tokens.js";
+import { radius, spacing, type } from "../theme/tokens.js";
 
 const TEXT_MAX = 250;
 
@@ -121,7 +121,7 @@ const ProfileNudge = ({ suggestion, completeness, onAnswer, onDismiss, style }) 
     >
       <View style={styles.header}>
         <Ionicons name="sparkles-outline" size={15} color={theme.accent} />
-        <Text style={[styles.eyebrow, { color: theme.accent }]}>{t("nudge.eyebrow")}</Text>
+        <Text style={[styles.eyebrow, { color: theme.ink }]}>{t("nudge.eyebrow")}</Text>
       </View>
 
       {completeness ? (
@@ -142,9 +142,13 @@ const ProfileNudge = ({ suggestion, completeness, onAnswer, onDismiss, style }) 
           maxLength={TEXT_MAX}
           editable={!saving}
           placeholder={tf(`${qk}.placeholder`, question?.placeholder ?? t("nudge.placeholder"))}
-          placeholderTextColor={colors.inkFaint}
+          placeholderTextColor={theme.sub}
           accessibilityLabel={title}
-          style={[styles.input, { color: theme.ink }, focused && styles.inputFocused]}
+          style={[
+            styles.input,
+            { color: theme.ink, backgroundColor: theme.gradient[0] },
+            focused && { borderColor: theme.button },
+          ]}
         />
       ) : (
         <View style={styles.options}>
@@ -163,14 +167,14 @@ const ProfileNudge = ({ suggestion, completeness, onAnswer, onDismiss, style }) 
                 style={[
                   styles.pill,
                   { borderColor: theme.border, backgroundColor: theme.surfaceStrong },
-                  selected && { borderColor: theme.accent, backgroundColor: theme.accent },
+                  selected && { borderColor: theme.button, backgroundColor: theme.button },
                 ]}
               >
                 <Text
                   style={[
                     styles.pillText,
                     { color: theme.ink },
-                    selected && styles.pillTextSelected,
+                    selected && { color: theme.onButton },
                   ]}
                 >
                   {tf(`${qk}.options.${option.value}`, option.label)}
@@ -210,11 +214,11 @@ const ProfileNudge = ({ suggestion, completeness, onAnswer, onDismiss, style }) 
             accessibilityState={{ disabled: saving || !canSave }}
             style={[
               styles.save,
-              { backgroundColor: theme.accent },
+              { backgroundColor: theme.button },
               (saving || !canSave) && styles.saveDisabled,
             ]}
           >
-            <Text style={styles.saveText}>{t("nudge.save")}</Text>
+            <Text style={[styles.saveText, { color: theme.onButton }]}>{t("nudge.save")}</Text>
           </Pressable>
         )}
       </View>
@@ -230,7 +234,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.xl,
     padding: spacing.lg,
     marginTop: spacing.xxl,
-    ...shadow.soft,
   },
   header: {
     flexDirection: "row",
@@ -267,9 +270,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: "600",
   },
-  pillTextSelected: {
-    color: colors.white,
-  },
   input: {
     fontSize: 16,
     lineHeight: 23,
@@ -277,12 +277,10 @@ const styles = StyleSheet.create({
     marginTop: spacing.lg,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.md,
-    borderRadius: radius.lg,
-    backgroundColor: "rgba(255,255,255,0.2)",
+    borderRadius: radius.xl,
+    borderWidth: 1.5,
+    borderColor: "transparent",
     textAlignVertical: "top",
-  },
-  inputFocused: {
-    backgroundColor: "rgba(255,255,255,0.42)",
   },
   footer: {
     flexDirection: "row",
@@ -309,7 +307,6 @@ const styles = StyleSheet.create({
     opacity: 0.45,
   },
   saveText: {
-    color: colors.white,
     fontSize: 15,
     fontWeight: "700",
   },

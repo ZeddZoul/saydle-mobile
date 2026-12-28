@@ -2,7 +2,8 @@ import { useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import GradientBackground from "../../components/GradientBackground.jsx";
 import FloatingHeader, { FLOATING_HEADER_INSET } from "../../components/FloatingHeader.jsx";
-import DisplayText from "../../components/DisplayText.jsx";
+import SpeechBubble, { TAIL_HEIGHT } from "../../components/SpeechBubble.jsx";
+import SpokenLine from "../../components/SpokenLine.jsx";
 import ThemePicker from "../../components/ThemePicker.jsx";
 import { useAppTheme } from "../../contexts/ThemeContext.jsx";
 import { useToast } from "../../contexts/ToastContext.jsx";
@@ -47,11 +48,14 @@ const Themes = () => {
 
         {/* The picker changes the backdrop instantly, so a sample of the thing
             it actually affects is more use than another swatch. */}
-        <View style={styles.preview}>
-          <DisplayText weight="regular" style={[styles.previewText, { color: theme.ink }]}>
-            {t("themes.preview")}
-          </DisplayText>
-        </View>
+        <SpeechBubble radius={34} tailScale={0.8} style={styles.preview}>
+          <SpokenLine
+            text={t("themes.preview")}
+            color={theme.onBubble}
+            inset={spacing.lg * 2 + spacing.xl * 2}
+            max={34}
+          />
+        </SpeechBubble>
       </ScrollView>
     </GradientBackground>
   );
@@ -61,14 +65,14 @@ export default Themes;
 
 const styles = StyleSheet.create({
   container: {
-    padding: spacing.xl,
+    padding: spacing.lg,
     paddingBottom: 112,
     // Clears the floating header, which overlays rather than occupies.
     // Declared after the `padding` shorthand, which would reset it.
     paddingTop: FLOATING_HEADER_INSET,
   },
   card: {
-    borderRadius: radius.lg,
+    borderRadius: radius.xl,
     padding: spacing.lg,
   },
   hint: {
@@ -78,11 +82,8 @@ const styles = StyleSheet.create({
   },
   preview: {
     marginTop: spacing.xl,
-    paddingHorizontal: spacing.md,
-  },
-  previewText: {
-    fontSize: 22,
-    lineHeight: 32,
-    textAlign: "center",
+    marginBottom: TAIL_HEIGHT,
+    padding: spacing.xl,
+    paddingBottom: spacing.xxl,
   },
 });

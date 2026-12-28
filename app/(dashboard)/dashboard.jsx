@@ -9,11 +9,9 @@ import StreakToast from "../../components/StreakToast.jsx";
 import DeletionPendingCard from "../../components/DeletionPendingCard.jsx";
 import VerifyEmailCard from "../../components/VerifyEmailCard.jsx";
 import { useFeed } from "../../hooks/useFeed.js";
-import { useFavorites } from "../../hooks/useFavorites.js";
 import { useStreak } from "../../hooks/useStreak.js";
 import { useReminders } from "../../hooks/useReminders.js";
 import { useProfileNudge } from "../../hooks/useProfileNudge.js";
-import { useSubscription } from "../../hooks/useSubscription.js";
 import { useAuth } from "../../contexts/AuthContext.jsx";
 import { useAppTheme } from "../../contexts/ThemeContext.jsx";
 import { syncWidget } from "../../lib/widget.js";
@@ -36,8 +34,6 @@ import { spacing } from "../../theme/tokens.js";
 const Dashboard = () => {
   const router = useRouter();
   const { entries, todayEntry, today, offline, markSeen } = useFeed();
-  const { favorites } = useFavorites();
-  const { entitled } = useSubscription();
   const { streak, refresh: refreshStreak } = useStreak();
   const { resync: resyncReminders } = useReminders();
   const nudge = useProfileNudge();
@@ -45,6 +41,9 @@ const Dashboard = () => {
   const { deletion } = useAuth();
 
   const [showStreak, setShowStreak] = useState(false);
+  const [cardsHeight, setCardsHeight] = useState(0);
+  // Opaque, unlike the same cards on other screens: these float over the bubble.
+  const card = { backgroundColor: theme.card, marginTop: 0 };
 
   // Re-schedule reminders whenever the cached feed changes, so a queued
   // notification never carries a stale affirmation. The home-screen widget gets
@@ -69,10 +68,9 @@ const Dashboard = () => {
 
   return (
     <AffirmationFeed
+      reserve={cardsHeight}
       chrome={
         <>
-          <OfflineBanner visible={offline} />
-
           <StreakToast
             streak={streak}
             visible={showStreak}
@@ -82,11 +80,8 @@ const Dashboard = () => {
           {/* The app's controls, floating over the line rather than framing it —
               see components/FloatingChrome.jsx for what the old bars cost. */}
           <FloatingChrome
-            kept={favorites.length}
-            entitled={entitled}
             onProfile={() => router.push("/profile")}
-            onPremium={() => router.push("/billing")}
-            onCategories={() => router.push("/favorites")}
+            onFavorites={() => router.push("/favorites")}
             onPractice={() => router.push("/practice")}
             onThemes={() => router.push("/themes")}
           />
@@ -95,16 +90,27 @@ const Dashboard = () => {
               page is one line per screen now, so they float above the feed
               instead — still never covering the line, and still absent
               entirely until there is something to ask. */}
-          <View style={styles.overlayCards} pointerEvents="box-none">
+          <View
+            style={styles.overlayCards}
+            pointerEvents="box-none"
+            onLayout={(e) => {
+              const { height } = e.nativeEvent.layout;
+              // Plus a gap, so the bubble's tail does not touch the card.
+              setCardsHeight(height > 0 ? height + spacing.sm : 0);
+            }}
+          >
+            <OfflineBanner visible={offline} />
+
             {/* Alone while it applies: an account about to be purged has one
                 question worth asking, and signing back in does not answer it. */}
             {deletion.pending ? (
-              <DeletionPendingCard />
+              <DeletionPendingCard style={card} />
             ) : (
               <>
-                <VerifyEmailCard compact />
+                <VerifyEmailCard compact style={card} />
 
                 <ProfileNudge
+                  style={card}
                   suggestion={nudge.suggestion}
                   completeness={nudge.completeness}
                   onAnswer={nudge.answer}
@@ -123,16 +129,9 @@ export default Dashboard;
 
 const styles = StyleSheet.create({
   /**
-   * Below the top chrome row, in the empty space above the line.
-   *
-   * These sat at the bottom first, which put a tall card straight over the
-   * feed's own controls — share, heart and bookmark rendered *through* it — and,
-   * worse, over the lower half of the screen, where a swipe naturally starts. A
-   * card is a real touch target however `box-none` its container is, so a swipe
-   * beginning on it never reached the list and the feed looked frozen.
-   *
-   * The head of the screen is the one region a paged feed leaves genuinely
-   * empty: the line is vertically centred and its actions sit under it.
+   * Just above the bottom row. The bubble shortens by this view's height, so a
+   * card never lands on the line's own controls — which it once did, with share
+   * and heart showing *through* it.
    */
   overlayCards: {
     position: "absolute",

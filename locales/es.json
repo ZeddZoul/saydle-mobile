@@ -17,7 +17,6 @@
   },
   "landing": {
     "tagline": "Afirmaciones diarias, hechas para ti.",
-    "proof": "Una afirmación nueva cada mañana, escrita para tu momento.",
     "getStarted": "Empezar",
     "haveAccount": "Ya tengo una cuenta"
   },
@@ -358,6 +357,7 @@
     "voiceDiscardHint": "Mantén pulsado para borrar esta grabación",
     "voiceDenied": "El micrófono está desactivado. Actívalo en Ajustes para grabar tu voz.",
     "listen": "Escucha tus siete de hoy",
+    "listenShort": "Escuchar",
     "shareSession": "Compartir las siete"
   },
   "tabs": {

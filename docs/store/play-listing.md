@@ -3,7 +3,7 @@
 Every field maps to a box in the Play Console. Assets are already in this
 folder: `feature-graphic.png` (the required 1024x500) and
 `screenshots/play/` (1080x1920; the iPhone set is 2.17:1, which Play rejects,
-so these are scaled and padded to fit its 2:1 limit).
+so these are drawn separately to fit its 2:1 limit).
 
 ## Store presence
 
@@ -36,7 +36,7 @@ so these are scaled and padded to fit its 2:1 limit).
 > tomorrow, so today's session stays whole.
 >
 > MAKE IT YOURS
-> Six hand drawn themes. A home screen widget that keeps two weeks of
+> Six colour themes. A home screen widget that keeps two weeks of
 > affirmations ready, even offline. Gentle local reminders at times you
 > choose. Write your own lines in My Words and meet them again in your feed.
 >
@@ -47,8 +47,8 @@ so these are scaled and padded to fit its 2:1 limit).
 >
 > Saydle is a wellbeing companion, not a medical or mental health service.
 >
-> Saydle Premium unlocks affirmations written personally for you, the
-> listening session, your shelf, and My Words. Monthly or annual; renews
+> Saydle needs a subscription, Saydle Premium: nothing in the app is free and
+> there is no free trial. It covers everything above. Monthly or annual; renews
 > automatically unless cancelled in your Google Play subscriptions at least 24
 > hours before the period ends.
 >

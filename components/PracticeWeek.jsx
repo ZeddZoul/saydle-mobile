@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { addDays, weekdayShort } from "../lib/dates.js";
 import { useAppTheme } from "../contexts/ThemeContext.jsx";
-import { radius, spacing, type } from "../theme/tokens.js";
+import { radius, type } from "../theme/tokens.js";
 
 /**
  * The last seven days of practice, ending today.
@@ -30,8 +30,8 @@ const PracticeWeek = ({ history = [], today }) => {
           <View
             style={[
               styles.dot,
-              { borderColor: day.isToday ? theme.accent : theme.border },
-              day.done && { backgroundColor: theme.accent, borderColor: theme.accent },
+              { borderColor: day.isToday ? theme.ink : theme.border },
+              day.done && { backgroundColor: theme.ink, borderColor: theme.ink },
             ]}
             // Same testID convention as the rep dots on the practice screen.
             testID={day.done ? "week-dot-done" : "week-dot"}
@@ -40,7 +40,9 @@ const PracticeWeek = ({ history = [], today }) => {
             accessibilityRole="image"
             accessibilityState={{ selected: day.done }}
           >
-            {day.done ? <Ionicons name="checkmark" size={12} color={theme.surface} /> : null}
+            {day.done ? (
+              <Ionicons name="checkmark" size={12} color={theme.gradient[0]} />
+            ) : null}
           </View>
         </View>
       ))}
@@ -51,14 +53,14 @@ const PracticeWeek = ({ history = [], today }) => {
 export default PracticeWeek;
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", justifyContent: "center", gap: spacing.md },
+  row: { flexDirection: "row", justifyContent: "space-between", alignSelf: "stretch" },
   day: { alignItems: "center", gap: 6 },
-  label: { ...type.body, fontSize: 10, letterSpacing: 0.3 },
+  label: { ...type.body, fontSize: 12, fontWeight: "600" },
   dot: {
     width: 24,
     height: 24,
     borderRadius: radius.pill,
-    borderWidth: 1.2,
+    borderWidth: 1.6,
     alignItems: "center",
     justifyContent: "center",
   },

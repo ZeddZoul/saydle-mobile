@@ -8,7 +8,7 @@
 #
 # Sizing is load-bearing — see the note in CLAUDE.md. Android shows only the
 # central 72dp of the 108dp adaptive canvas, so check the result against a mask
-# before shipping it; the wordmark has to clear the circle by its diagonal.
+# before shipping it; the bubble has to clear the circle by its corners.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -21,26 +21,22 @@ trap 'rm -rf "$tmp"' EXIT
 # system serif — producing an icon that looks plausible and is not our typeface.
 font="file://$root/widgets/fonts/Fraunces_700Bold.ttf"
 
-# Palette per theme, mirroring theme/themes.js. Kept here rather than parsed out
-# of the JS because these are build-time art decisions: the glow is a lightened
-# gradient start, which is a drawing choice, not a token the app reads.
-#   slug|gradientStart|gradientEnd|ink|glowRGB
+# Palette per theme, mirroring theme/themes.js.
+#   slug|page|bubble|ink on the bubble
 THEMES=(
-  "dawn|#fdeeec|#f7cac5|#38223a|253, 238, 236"
-  "blush|#fff1e8|#f6c9c0|#3a2430|255, 241, 232"
-  "sage|#f0f4ec|#cbdac6|#26332a|240, 244, 236"
-  "sky|#eef4fa|#c7dcec|#1f2e3d|238, 244, 250"
-  "dusk|#5b3a56|#2e1f33|#f6e9ee|123, 86, 116"
-  "midnight|#243347|#131a26|#eaf0f7|52, 74, 99"
+  "dawn|#ffe9e4|#ff6f61|#38223a"
+  "blush|#fff1e6|#f2a07f|#3a2430"
+  "sage|#eaf1e5|#8fbc97|#26332a"
+  "sky|#e6f0f8|#86b7de|#1f2e3d"
+  "dusk|#2e1f33|#6a4366|#fff1ee"
+  "midnight|#131a26|#2f4d70|#eaf0f7"
 )
 
-palette () { # <slug> -> exports START END INK GLOW GLOW_FADE
+palette () { # <slug> -> sets PAGE BUBBLE INK
   local row
   for row in "${THEMES[@]}"; do
     if [ "${row%%|*}" = "$1" ]; then
-      IFS='|' read -r _ START END INK RGB <<< "$row"
-      GLOW="rgba($RGB, 0.85)"
-      GLOW_FADE="rgba($RGB, 0)"
+      IFS='|' read -r _ PAGE BUBBLE INK <<< "$row"
       return 0
     fi
   done
@@ -50,8 +46,7 @@ palette () { # <slug> -> exports START END INK GLOW GLOW_FADE
 
 shot () { # <body class> <out> [extra chrome flags]
   sed -e "s/BODY_CLASS/$1/" -e "s|FONT_URL|$font|" \
-      -e "s|GRADIENT_START|$START|" -e "s|GRADIENT_END|$END|" \
-      -e "s|INK|$INK|" -e "s|GLOW_FADE|$GLOW_FADE|" -e "s|GLOW|$GLOW|" \
+      -e "s|PAGE;|$PAGE;|" -e "s|BUBBLE;|$BUBBLE;|" -e "s|INK;|$INK;|" \
       "$root/scripts/icons.html" > "$tmp/render.html"
   "$chrome" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1 \
     --screenshot="$2" --window-size=1024,1024 ${3:-} "file://$tmp/render.html" 2>/dev/null
@@ -59,9 +54,17 @@ shot () { # <body class> <out> [extra chrome flags]
 
 # The default set, in the default theme.
 palette dawn
-shot "bleed full" "$root/assets/icon.png"
+shot "full" "$root/assets/icon.png"
 shot "safe"       "$root/assets/adaptive-icon.png"   --default-background-color=00000000
-shot "safe mono"  "$root/assets/monochrome-icon.png" --default-background-color=00000000
+
+# One flat colour with the letter cut out: Android tints this icon by its alpha,
+# so an S drawn on the bubble in a second colour would vanish into it. Drawn in
+# two colours, then the S's colour is turned into transparency.
+BUBBLE="#000000" INK="#ffffff"
+shot "safe mono"  "$tmp/mono.png" --default-background-color=00000000
+ffmpeg -v error -y -i "$tmp/mono.png" \
+  -vf "format=rgba,geq=r=0:g=0:b=0:a='alpha(X,Y)*(255-r(X,Y))/255'" \
+  -frames:v 1 "$root/assets/monochrome-icon.png"
 echo "wrote assets/icon.png, assets/adaptive-icon.png, assets/monochrome-icon.png"
 
 # One full-bleed icon per theme, for the alternate-icon picker.
@@ -69,6 +72,6 @@ mkdir -p "$root/assets/icons"
 for row in "${THEMES[@]}"; do
   slug="${row%%|*}"
   palette "$slug"
-  shot "bleed full" "$root/assets/icons/$slug.png"
+  shot "full" "$root/assets/icons/$slug.png"
   echo "wrote assets/icons/$slug.png"
 done

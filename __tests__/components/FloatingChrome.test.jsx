@@ -17,7 +17,7 @@ const metrics = {
 const renderChrome = (props = {}) =>
   render(
     <SafeAreaProvider initialMetrics={metrics}>
-      <FloatingChrome kept={0} {...props} />
+      <FloatingChrome {...props} />
     </SafeAreaProvider>,
   );
 
@@ -27,8 +27,7 @@ describe("FloatingChrome", () => {
 
     for (const id of [
       "chrome-profile",
-      "chrome-premium",
-      "chrome-categories",
+      "chrome-favorites",
       "chrome-practice",
       "chrome-themes",
     ]) {
@@ -47,7 +46,7 @@ describe("FloatingChrome", () => {
 
   it("never swallows a gesture meant for what is underneath", async () => {
     const { findByTestId } = await renderChrome();
-    const overlay = await findByTestId("kept-meter");
+    const overlay = await findByTestId("chrome-practice");
 
     // The overlay covers the whole screen. `box-none` on its container is the
     // only reason the affirmation beneath it can still be swiped or tapped.
@@ -60,18 +59,8 @@ describe("FloatingChrome", () => {
     expect(sawBoxNone).toBe(true);
   });
 
-  it("counts what they kept rather than days they missed", async () => {
-    const { findByText } = await renderChrome({ kept: 3, goal: 5 });
-
-    // A streak counts days you did not miss, which on a bad week reads as a
-    // list of failures. This can only go up.
-    expect(await findByText("3/5")).toBeTruthy();
-  });
-
-  it("reports progress to assistive tech, not just visually", async () => {
-    const { findByTestId } = await renderChrome({ kept: 2, goal: 5 });
-    const meter = await findByTestId("kept-meter");
-
-    expect(meter.props.accessibilityValue).toMatchObject({ now: 2, max: 5 });
+  it("carries the name, so the main screen is recognisably Saydle", async () => {
+    const { findByText } = await renderChrome();
+    expect(await findByText("Saydle")).toBeTruthy();
   });
 });

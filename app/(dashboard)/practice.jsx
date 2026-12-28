@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Animated, Easing, Pressable, StyleSheet, Text, View } from "react-native";
+import { Animated, Easing, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import GradientBackground from "../../components/GradientBackground.jsx";
 import FloatingHeader, { FLOATING_HEADER_INSET } from "../../components/FloatingHeader.jsx";
-import DisplayText from "../../components/DisplayText.jsx";
+import SpeechBubble, { TAIL_HEIGHT } from "../../components/SpeechBubble.jsx";
+import SpokenLine from "../../components/SpokenLine.jsx";
 import Button from "../../components/Button";
-import PracticeRing from "../../components/PracticeRing.jsx";
+import PracticeWave from "../../components/PracticeWave.jsx";
 import PracticeWeek from "../../components/PracticeWeek.jsx";
 import { useAuth } from "../../contexts/AuthContext.jsx";
 import { useAppTheme } from "../../contexts/ThemeContext.jsx";
@@ -28,21 +30,29 @@ import { radius, spacing, type } from "../../theme/tokens.js";
 /**
  * Practice: say a line to yourself, a few times, on purpose.
  *
- * One object, not a stack of them. The affirmation sits inside a ring whose
- * segments fill as you say it, so the words, the progress and the tap target
- * are the same thing — the previous layout put a "0 of 7" scoreboard above the
- * line and a row of small dots below it, which left the screen with no centre
- * and nothing that looked touchable.
+ * One object, not a stack of them. The line sits in its bubble, the bubble is
+ * the thing you tap, and the bars under it fill like a voice as you go — so the
+ * words, the progress and the tap target read as one.
  *
  * Two things here are what a widget-and-notification app structurally cannot
  * do. You choose what to work on, so practice is never a dead end waiting on
- * today's feed. And guided mode paces you — the disc inside the ring breathes,
- * each cycle counts a rep, your hands stay free.
+ * today's feed. And guided mode paces you — the bubble breathes, each
+ * cycle counts a rep, your hands stay free.
  *
  * Still no timer, and still no way to go past the target: a ritual with an end,
  * not a score to maximise.
  */
 const SOURCES = ["today", "saved", "mine"];
+
+/** A choice that is there if you want it, and out of the way if you do not. */
+const Quiet = ({ icon, label, color, ...rest }) => (
+  <Pressable accessibilityRole="button" hitSlop={8} style={styles.quiet} {...rest}>
+    <Ionicons name={icon} size={17} color={color} />
+    <Text style={[styles.quietText, { color }]} numberOfLines={1}>
+      {label}
+    </Text>
+  </Pressable>
+);
 
 const Practice = () => {
   const { t } = useT();
@@ -52,6 +62,7 @@ const Practice = () => {
   const [sharingSession, setSharingSession] = useState(false);
   const voicePref = useVoicePreference();
   const { theme } = useAppTheme();
+  const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const { todayEntry, loading: feedLoading } = useFeed();
   const { favorites } = useFavorites();
@@ -104,6 +115,12 @@ const Practice = () => {
   }, [press, rep]);
 
   const breath = useBreath(guided && !complete, bump);
+  // The breath runs over a wide range; a bubble full of words only needs to
+  // swell a little to be followed.
+  const breathing = breath.scale.interpolate({
+    inputRange: [0.72, 1],
+    outputRange: guided ? [0.94, 1] : [1, 1],
+  });
 
   useEffect(() => {
     if (!complete) return;
@@ -160,7 +177,7 @@ const Practice = () => {
    * The listening session owns the screen outright while it runs.
    *
    * Not a modal over the practice screen: the whole point is that nothing
-   * competes with the line, and a header, a ring and a week strip behind a
+   * competes with the line, and a header, a counter and a week strip behind a
    * scrim are still things competing with it.
    */
   if (listening && listenSession.ready) {
@@ -181,72 +198,34 @@ const Practice = () => {
     );
   }
 
+  const share = listenSession.ready ? (
+    <Pressable
+      onPress={() => setSharingSession(true)}
+      hitSlop={8}
+      accessibilityRole="button"
+      accessibilityLabel={t("practice.shareSession")}
+      style={styles.share}
+      testID="practice-share-session"
+    >
+      <Ionicons name="share-outline" size={24} color={theme.ink} />
+    </Pressable>
+  ) : null;
+
   return (
     <GradientBackground>
-      <FloatingHeader title={t("tabs.practice")} />
+      <FloatingHeader title={t("tabs.practice")} trailing={share} />
 
-      <Pressable
-        onPress={onTap}
-        disabled={complete}
-        accessibilityRole="button"
-        accessibilityLabel={t("practice.tapLabel", { count, target })}
-        accessibilityHint={complete ? undefined : t("practice.tapHint")}
-        style={styles.surface}
-        testID="practice-surface"
+      {/* Fits without scrolling on nearly every phone. A long line on a small
+          one, or large system text, has to be able to go somewhere. */}
+      <ScrollView
+        contentContainerStyle={[
+          styles.screen,
+          complete && styles.screenDone,
+          { paddingBottom: insets.bottom + spacing.md },
+        ]}
+        showsVerticalScrollIndicator={false}
+        alwaysBounceVertical={false}
       >
-        {/* The listening session, offered first — it is what Practice is
-            becoming. The tap-to-say ritual below it still works and still
-            feeds the same streak; the two are different ways to sit with the
-            same lines rather than one replacing the other today. */}
-        {listenSession.ready ? (
-          <>
-            <Button
-              title={t("practice.listen")}
-              onPress={() => setListening(true)}
-              style={styles.listen}
-              testID="practice-listen"
-            />
-
-            {/* Named rather than labelled "Voice", so the choice already made
-                is visible without opening anything. */}
-            <Pressable
-              onPress={() => setPickingVoice(true)}
-              hitSlop={8}
-              accessibilityRole="button"
-              accessibilityLabel={t("voices.change")}
-              style={styles.voiceRow}
-              testID="practice-voice"
-            >
-              <Ionicons name="volume-medium-outline" size={14} color={theme.sub} />
-              <Text style={[styles.voiceLabel, { color: theme.sub }]}>
-                {voicePref.pending
-                  ? t("voices.pendingRow", {
-                      name: t(`voices.${voicePref.pending}.name`),
-                    })
-                  : t("voices.activeRow", {
-                      name: t(`voices.${voicePref.active}.name`),
-                    })}
-              </Text>
-            </Pressable>
-
-            {/* The seven are the shareable object, not one line pulled out of
-                them — which is also the only thing worth making a video of. */}
-            <Pressable
-              onPress={() => setSharingSession(true)}
-              hitSlop={8}
-              accessibilityRole="button"
-              accessibilityLabel={t("practice.shareSession")}
-              style={styles.voiceRow}
-              testID="practice-share-session"
-            >
-              <Ionicons name="share-outline" size={14} color={theme.sub} />
-              <Text style={[styles.voiceLabel, { color: theme.sub }]}>
-                {t("practice.shareSession")}
-              </Text>
-            </Pressable>
-          </>
-        ) : null}
-
         {sources.length > 1 && (
           <View style={styles.sources} testID="practice-sources">
             {sources.map((key) => {
@@ -261,13 +240,10 @@ const Practice = () => {
                   }}
                   accessibilityRole="button"
                   accessibilityState={{ selected: on }}
-                  style={[
-                    styles.chip,
-                    { borderColor: on ? theme.accent : theme.border },
-                    on && { backgroundColor: theme.accent },
-                  ]}
+                  hitSlop={6}
+                  style={[styles.chip, on && { backgroundColor: theme.button }]}
                 >
-                  <Text style={[styles.chipText, { color: on ? theme.surface : theme.sub }]}>
+                  <Text style={[styles.chipText, { color: on ? theme.onButton : theme.ink }]}>
                     {t(`practice.source.${key}`)}
                   </Text>
                 </Pressable>
@@ -276,58 +252,112 @@ const Practice = () => {
           </View>
         )}
 
-        <PracticeRing target={target} count={count} breath={guided ? breath.scale : null}>
-          <Animated.View style={{ transform: [{ scale: press }] }}>
-            <DisplayText style={[styles.affirmation, { color: theme.ink }]}>
-              {affirmation.text}
-            </DisplayText>
-          </Animated.View>
-        </PracticeRing>
-
-        {/* One line under the ring, and only one: the count when you're going,
-            the breath phase when it's pacing you, the result when you're done. */}
-        <View style={styles.caption}>
-          {complete ? (
-            <Animated.View style={[styles.done, { opacity: done }]} testID="practice-done">
-              <Ionicons name="checkmark-circle" size={22} color={theme.accent} />
-              <Text style={[styles.doneText, { color: theme.ink }]}>
-                {user?.firstName
-                  ? t("practice.doneNamed", { name: user.firstName })
-                  : t("practice.done")}
-              </Text>
-              {streak > 1 ? (
-                <Text style={[styles.hint, { color: theme.sub }]}>
-                  {t("practice.streak", { count: streak })}
+        <Pressable
+          onPress={onTap}
+          disabled={complete}
+          accessibilityRole="button"
+          accessibilityLabel={t("practice.tapLabel", { count, target })}
+          accessibilityHint={complete ? undefined : t("practice.tapHint")}
+          style={styles.surface}
+          testID="practice-surface"
+        >
+          <Animated.View style={[styles.fill, { transform: [{ scale: breathing }] }]}>
+            <Animated.View style={[styles.fill, { transform: [{ scale: press }] }]}>
+              <SpeechBubble color={theme.card} style={styles.bubble}>
+                <SpokenLine text={affirmation.text} color={theme.ink} />
+                <Text style={[styles.eyebrow, { color: theme.ink }]}>
+                  {t("practice.eyebrow", { count, target })}
                 </Text>
-              ) : null}
-              <View style={styles.doneActions}>
-                <Button title={t("practice.again")} variant="secondary" onPress={reset} />
-                {pool.length > 1 && (
-                  <Button
-                    title={t("practice.next")}
-                    variant="secondary"
-                    onPress={() => setIndex((i) => (i + 1) % pool.length)}
-                  />
-                )}
-              </View>
+              </SpeechBubble>
             </Animated.View>
-          ) : (
-            <>
-              <Text style={[styles.eyebrow, { color: theme.ink }]}>
-                {t("practice.eyebrow", { count, target })}
-              </Text>
-              <Text style={[styles.instruction, { color: theme.sub }]}>
-                {breath.label ? t(breath.label) : t("practice.instruction")}
-              </Text>
-            </>
-          )}
-        </View>
-      </Pressable>
+          </Animated.View>
+        </Pressable>
 
-      <View style={styles.controls} pointerEvents="box-none">
-        {!complete && (
-          <View style={styles.pills}>
-            <Pressable
+        <PracticeWave target={target} count={count} />
+
+        {/* One thing at a time: what to do, the breath when it is pacing you,
+            the result when you are done. */}
+        {complete ? (
+          <Animated.View style={[styles.done, { opacity: done }]} testID="practice-done">
+            <Text style={[styles.doneText, { color: theme.ink }]}>
+              {user?.firstName
+                ? t("practice.doneNamed", { name: user.firstName })
+                : t("practice.done")}
+            </Text>
+            {streak > 1 ? (
+              <Text style={[styles.hint, { color: theme.sub }]}>
+                {t("practice.streak", { count: streak })}
+              </Text>
+            ) : null}
+            <View style={styles.buttons}>
+              <Button
+                title={t("practice.again")}
+                variant="secondary"
+                onPress={reset}
+                style={styles.button}
+              />
+              {pool.length > 1 && (
+                <Button
+                  title={t("practice.next")}
+                  variant="accent"
+                  onPress={() => setIndex((i) => (i + 1) % pool.length)}
+                  style={styles.button}
+                />
+              )}
+            </View>
+          </Animated.View>
+        ) : (
+          <Text style={[styles.hint, { color: theme.sub }]}>
+            {breath.label ? t(breath.label) : t("practice.instruction")}
+          </Text>
+        )}
+
+        {/* Listening and recording: the two ways a voice gets into this. */}
+        <View style={styles.buttons}>
+          {listenSession.ready ? (
+            <Button
+              title={t("practice.listenShort")}
+              accessibilityLabel={t("practice.listen")}
+              icon="play"
+              onPress={() => setListening(true)}
+              style={styles.button}
+              testID="practice-listen"
+            />
+          ) : null}
+
+          {/* Record and play are separate controls on purpose: one pill
+              doing both branched on a state that lags, so the tap meant to
+              play back started another take instead. */}
+          {!complete ? (
+            <Button
+              title={
+                voice.recording
+                  ? `${Math.floor((voice.elapsed ?? 0) / 1000)}s`
+                  : voice.hasNote
+                    ? t("practice.voiceRedo")
+                    : t("practice.voiceRecord")
+              }
+              icon={voice.recording ? "stop" : "mic-outline"}
+              variant="accent"
+              onPress={onRecord}
+              accessibilityLabel={
+                voice.recording
+                  ? t("practice.voiceStop")
+                  : voice.hasNote
+                    ? t("practice.voiceRedo")
+                    : t("practice.voiceRecord")
+              }
+              style={styles.button}
+              testID="practice-voice"
+            />
+          ) : null}
+        </View>
+
+        <View style={styles.links}>
+          {!complete ? (
+            <Quiet
+              icon={guided ? "pause" : "leaf-outline"}
+              label={guided ? t("practice.guidedStop") : t("practice.guided")}
               onPress={() => {
                 Haptics.selectionAsync().catch(() => {});
                 setGuided((g) => !g);
@@ -336,101 +366,61 @@ const Practice = () => {
               accessibilityState={{ checked: guided }}
               accessibilityLabel={t("practice.guided")}
               testID="practice-guided"
-              style={[
-                styles.pill,
-                { borderColor: guided ? theme.accent : theme.border },
-                guided && { backgroundColor: theme.accent },
-              ]}
-            >
-              <Ionicons
-                name={guided ? "pause" : "play"}
-                size={15}
-                color={guided ? theme.surface : theme.ink}
-              />
-              <Text style={[styles.pillText, { color: guided ? theme.surface : theme.ink }]}>
-                {guided ? t("practice.guidedStop") : t("practice.guided")}
-              </Text>
-            </Pressable>
+              color={theme.ink}
+            />
+          ) : null}
 
-            {/* Record and play are separate controls on purpose: one pill
-                doing both branched on a state that lags, so the tap meant to
-                play back started another take instead. */}
-            <Pressable
-              onPress={onRecord}
-              accessibilityRole="button"
-              accessibilityLabel={
-                voice.recording
-                  ? t("practice.voiceStop")
-                  : voice.hasNote
-                    ? t("practice.voiceRedo")
-                    : t("practice.voiceRecord")
+          {!complete && voice.hasNote && !voice.recording ? (
+            <Quiet
+              icon="volume-medium-outline"
+              label={t("practice.voicePlay")}
+              onPress={onPlay}
+              onLongPress={voice.discard}
+              accessibilityHint={t("practice.voiceDiscardHint")}
+              testID="practice-voice-play"
+              color={theme.ink}
+            />
+          ) : null}
+
+          {/* Named rather than labelled "Voice", so the choice already made is
+              visible without opening anything. */}
+          {listenSession.ready ? (
+            <Quiet
+              icon="person-circle-outline"
+              label={
+                voicePref.pending
+                  ? t("voices.pendingRow", { name: t(`voices.${voicePref.pending}.name`) })
+                  : t("voices.activeRow", { name: t(`voices.${voicePref.active}.name`) })
               }
-              testID="practice-voice"
-              style={[
-                styles.pill,
-                { borderColor: voice.recording ? theme.accent : theme.border },
-                voice.recording && { backgroundColor: theme.accent },
-              ]}
-            >
-              <Ionicons
-                name={voice.recording ? "stop" : "mic-outline"}
-                size={15}
-                color={voice.recording ? theme.surface : theme.ink}
-              />
-              <Text
-                style={[
-                  styles.pillText,
-                  { color: voice.recording ? theme.surface : theme.ink },
-                ]}
-              >
-                {voice.recording
-                  ? `${Math.floor((voice.elapsed ?? 0) / 1000)}s`
-                  : voice.hasNote
-                    ? t("practice.voiceRedo")
-                    : t("practice.voiceRecord")}
-              </Text>
-            </Pressable>
-
-            {voice.hasNote && !voice.recording && (
-              <Pressable
-                onPress={onPlay}
-                onLongPress={voice.discard}
-                accessibilityRole="button"
-                accessibilityLabel={t("practice.voicePlay")}
-                accessibilityHint={t("practice.voiceDiscardHint")}
-                testID="practice-voice-play"
-                style={[styles.pill, { borderColor: theme.border }]}
-              >
-                <Ionicons name="volume-medium" size={15} color={theme.ink} />
-                <Text style={[styles.pillText, { color: theme.ink }]}>
-                  {t("practice.voicePlay")}
-                </Text>
-              </Pressable>
-            )}
-          </View>
-        )}
+              onPress={() => setPickingVoice(true)}
+              accessibilityLabel={t("voices.change")}
+              testID="practice-choose-voice"
+              color={theme.ink}
+            />
+          ) : null}
+        </View>
 
         {voice.denied && (
-          <Text style={[styles.denied, { color: theme.sub }]}>{t("practice.voiceDenied")}</Text>
+          <Text style={[styles.hint, { color: theme.sub }]}>{t("practice.voiceDenied")}</Text>
         )}
 
         <PracticeWeek history={history} today={today} />
+      </ScrollView>
 
-        <ShareSheet
-          visible={sharingSession}
-          affirmation={listenSession.lines?.[0] ?? null}
-          lines={listenSession.lines}
-          onClose={() => setSharingSession(false)}
-        />
+      <ShareSheet
+        visible={sharingSession}
+        affirmation={listenSession.lines?.[0] ?? null}
+        lines={listenSession.lines}
+        onClose={() => setSharingSession(false)}
+      />
 
-        <VoiceSheet
-          visible={pickingVoice}
-          active={voicePref.active}
-          pending={voicePref.pending}
-          onChoose={voicePref.choose}
-          onClose={() => setPickingVoice(false)}
-        />
-      </View>
+      <VoiceSheet
+        visible={pickingVoice}
+        active={voicePref.active}
+        pending={voicePref.pending}
+        onChoose={voicePref.choose}
+        onClose={() => setPickingVoice(false)}
+      />
     </GradientBackground>
   );
 };
@@ -438,64 +428,47 @@ const Practice = () => {
 export default Practice;
 
 const styles = StyleSheet.create({
-  voiceRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: spacing.xs,
-    marginTop: spacing.sm,
-  },
-  voiceLabel: { ...type.body, fontSize: 13 },
-  listen: { marginBottom: spacing.lg },
   centered: { alignItems: "center", justifyContent: "center", padding: spacing.xl },
-  surface: {
-    flex: 1,
+  screen: {
+    flexGrow: 1,
     alignItems: "center",
-    justifyContent: "center",
+    gap: spacing.lg,
     paddingHorizontal: spacing.lg,
     // The header floats over this rather than occupying space above it, so the
-    // room it needs has to be reserved here. Without this the listen button
-    // sits on top of the word "Practice".
+    // room it needs has to be reserved here.
     paddingTop: FLOATING_HEADER_INSET,
-    // Clears the controls and week strip pinned to the bottom.
-    paddingBottom: 150,
   },
-  sources: { flexDirection: "row", gap: spacing.sm, marginBottom: spacing.xl },
-  chip: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: 6,
-    borderRadius: radius.pill,
-    borderWidth: 1,
+  // Finishing adds a line, a streak and two buttons to the same height.
+  screenDone: { gap: spacing.md },
+  share: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  sources: { flexDirection: "row", gap: spacing.xs },
+  chip: { paddingHorizontal: spacing.lg, paddingVertical: 7, borderRadius: radius.pill },
+  chipText: { fontSize: 14, fontWeight: "600" },
+  // Takes whatever the controls leave, but never less than its own words need:
+  // `flex: 1` would squash the bubble to nothing under a long line.
+  surface: { flexGrow: 1, alignSelf: "stretch", marginBottom: TAIL_HEIGHT - spacing.sm },
+  fill: { flexGrow: 1 },
+  bubble: {
+    flexGrow: 1,
+    gap: spacing.lg,
+    justifyContent: "space-between",
+    paddingTop: 30,
+    paddingHorizontal: 26,
+    paddingBottom: spacing.xl,
   },
-  chipText: { ...type.body, fontSize: 12 },
-  affirmation: { ...type.affirmation, fontSize: 26, lineHeight: 34, textAlign: "center" },
-  caption: { alignItems: "center", marginTop: spacing.xl, minHeight: 64 },
-  eyebrow: { ...type.body, fontSize: 15, letterSpacing: 0.4 },
-  instruction: { ...type.body, fontSize: 13, marginTop: spacing.xs, textAlign: "center" },
-  done: { alignItems: "center", gap: spacing.md },
-  doneActions: { flexDirection: "row", gap: spacing.sm },
-  doneText: { ...type.subtitle, textAlign: "center" },
-  hint: { ...type.subtitle, textAlign: "center" },
-  controls: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    bottom: 34,
-    alignItems: "center",
-    gap: spacing.md,
-  },
-  pills: { flexDirection: "row", gap: spacing.sm },
-  pill: {
+  eyebrow: { fontSize: 15, fontWeight: "600" },
+  hint: { fontSize: 15, lineHeight: 21, textAlign: "center" },
+  done: { alignSelf: "stretch", alignItems: "center", gap: spacing.md },
+  doneText: { ...type.sectionTitle, textAlign: "center" },
+  buttons: { flexDirection: "row", alignSelf: "stretch", gap: spacing.sm },
+  button: { flex: 1 },
+  links: {
     flexDirection: "row",
-    alignItems: "center",
+    flexWrap: "wrap",
     justifyContent: "center",
-    gap: spacing.sm,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    minWidth: 118,
+    columnGap: spacing.xl,
+    rowGap: spacing.sm,
   },
-  pillText: { ...type.body, fontSize: 13 },
-  denied: { ...type.body, fontSize: 11, textAlign: "center", paddingHorizontal: spacing.xl },
+  quiet: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 28 },
+  quietText: { fontSize: 14, fontWeight: "600" },
 });

@@ -67,7 +67,11 @@ const VoicePicker = ({ active, pending, onChoose }) => {
             key={voice.key}
             style={[
               styles.row,
-              { borderColor: isActive || isPending ? theme.accent : theme.border },
+              { borderColor: theme.border, backgroundColor: theme.surface },
+              (isActive || isPending) && {
+                borderColor: theme.button,
+                backgroundColor: theme.surfaceStrong,
+              },
             ]}
           >
             <Pressable
@@ -113,7 +117,7 @@ const VoicePicker = ({ active, pending, onChoose }) => {
               <Ionicons
                 name={isActive || isPending ? "checkmark-circle" : "ellipse-outline"}
                 size={22}
-                color={isActive || isPending ? theme.accent : theme.border}
+                color={isActive || isPending ? theme.button : theme.border}
               />
             </Pressable>
           </View>
@@ -133,8 +137,8 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.md,
-    borderRadius: radius.lg,
-    borderWidth: 1,
+    borderRadius: radius.xl,
+    borderWidth: 1.5,
   },
   play: { padding: spacing.xs },
   pick: { padding: spacing.xs },

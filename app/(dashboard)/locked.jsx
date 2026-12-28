@@ -241,7 +241,7 @@ const LockedScreen = () => {
                   { borderColor: theme.border, backgroundColor: theme.surface },
                 ]}
               >
-                <Text style={[styles.eyebrow, { color: theme.accent }]}>
+                <Text style={[styles.eyebrow, { color: theme.ink }]}>
                   {t("billing.sampleEyebrow")}
                 </Text>
                 <DisplayText style={[styles.sampleText, { color: theme.ink }]}>
@@ -407,7 +407,7 @@ const styles = StyleSheet.create({
     alignItems: "flex-start",
     gap: spacing.md,
     borderWidth: 1,
-    borderRadius: radius.lg,
+    borderRadius: radius.xl,
     padding: spacing.lg,
     marginBottom: spacing.xl,
   },
@@ -436,7 +436,7 @@ const styles = StyleSheet.create({
   offer: { marginBottom: spacing.xl },
   sample: {
     borderWidth: 1,
-    borderRadius: radius.lg,
+    borderRadius: radius.xl,
     padding: spacing.lg,
     marginBottom: spacing.xl,
   },
